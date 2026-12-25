@@ -196,7 +196,7 @@ def begin(argv):
     ta = o.get("title_anim_style")
     ta = ta if ta in ("不要", "文青質感", "活潑拼貼", "手寫溫暖", "新聞爆點") else {"美食探店": "活潑拼貼", "照片串成影片": "文青質感"}.get(o.get("form"), "手寫溫暖")
     plan = {"片名": title, "片頭標題": ta, "字幕樣式": o.get("title_cards") if o.get("title_cards") in ("綜藝風", "極簡質感", "可愛手帳") else "一般字幕",
-            "配樂": song, "配樂音量": 0, "色調": o.get("tone"), "轉場": o.get("transition") or "AI 看著辦", "字幕大小": 100, "字幕位置": session(o, title)["cut_helper"]["subtitles"]["pos_from_top"], "鏡頭": rows}
+            "配樂": song, "配樂音量": 0, "配音": o.get("配音") or None, "色調": o.get("tone"), "轉場": o.get("transition") or "AI 看著辦", "字幕大小": 100, "字幕位置": session(o, title)["cut_helper"]["subtitles"]["pos_from_top"], "鏡頭": rows}
     save(folder, plan)
     sheets = overview(folder, items)
     print(f"這支片的資料夾：{folder}")
@@ -205,7 +205,7 @@ def begin(argv):
         print(f"・{x['檔']}　{x['類型']}　{x['尺寸']}" + (f"　{x['長度']} 秒　{'有聲音' if x['有聲音'] else '沒聲音'}" if x["長度"] else ""))
     if bad:
         print("打不開、已略過：" + "、".join(bad))
-    print(f"用戶要：{o.get('form')}・{o.get('length')}・想講：{o.get('想講什麼') or '（沒寫）'}・原聲：{'要留' if keep else '不用'}")
+    print(f"用戶要：{o.get('form')}・{o.get('length')}・想講：{o.get('想講什麼') or '（沒寫）'}・原聲：{'要留' if keep else '不用'}・配音：{o.get('配音') or '不用'}")
     print(f"OK -> {folder / '剪輯表.json'}　（草稿已排好 {len(rows)} 個鏡頭、共 {sum(r['秒'] for r in rows):.1f} 秒。看總覽圖改「鏡頭」的順序、起、秒、字，再跑 出片）")
 
 
@@ -246,6 +246,14 @@ def make(folder, final=False, seen=None):
     has_title = p.get("片頭標題") not in (None, "", "不要")
     if not p.get("鏡頭"):
         stop("剪輯表沒有鏡頭。")
+    said, voice = None, None
+    if p.get("配音"):
+        import dub
+        try:
+            voice, said = dub.dub(folder, p, meta, HOME, ddrender.align_pause)
+        except dub.Fail as e:
+            stop(str(e))
+        save(folder, p)      # 鏡頭秒數照配音排過了，寫回去，對審片意見的秒數才會準
     for i, r in enumerate(p["鏡頭"], 1):
         x = meta.get(r.get("檔"))
         if not x:
@@ -274,11 +282,19 @@ def make(folder, final=False, seen=None):
         shots.append(q)
         tx = re.sub(r"\s*\n\s*", " ", str(r.get("字") or "").strip())
         b, e = max(t, 2.6 if has_title else 0) + 0.05, t + d - 0.05
-        if tx and e - b >= 0.5:
+        if said is not None:
+            pass
+        elif tx and e - b >= 0.5:
             subs.append((b, e, tx))
         elif tx:
             warn.append(f"第 {i} 個鏡頭的字「{tx}」被片頭標題蓋掉了：鏡頭拉長，或把字移到下一個鏡頭")
         t += d
+    for b, e, tx in said or []:
+        b = max(b, 2.6 if has_title else 0)
+        if e - b >= 0.4:
+            subs.append((b, e, tx))
+        else:
+            warn.append(f"「{tx}」念的時候片頭標題還在，字幕沒放：最前面加一個「字」留空、2.6 秒的鏡頭就好")
     png = work / "字卡"
     shutil.rmtree(png, ignore_errors=True)
     png.mkdir()
@@ -303,8 +319,8 @@ def make(folder, final=False, seen=None):
         if not Path(song).is_file():
             stop(f"找不到配樂：{p['配樂']}。可以寫 {'、'.join(SONG)}，或音樂檔的完整路徑，不要配樂寫 null。")
     talk = any(r.get("原聲") for r in p["鏡頭"])
-    music = {"file": song, "db": (-20 if talk else -14) + float(p.get("配樂音量") or 0)} if song else None
-    (work / "成片清單.json").write_text(json.dumps({"片名": p["片名"], "旁白": None, "字幕": "_ir/work/字幕.srt" if srt else None, "配樂": music, "鏡頭": shots, "疊圖": over, "音效": []}, ensure_ascii=False, indent=1), encoding="utf-8")
+    music = {"file": song, "db": (-20 if talk or voice else -14) + float(p.get("配樂音量") or 0)} if song else None
+    (work / "成片清單.json").write_text(json.dumps({"片名": p["片名"], "旁白": voice, "字幕": "_ir/work/字幕.srt" if srt else None, "配樂": music, "鏡頭": shots, "疊圖": over, "音效": []}, ensure_ascii=False, indent=1), encoding="utf-8")
     for w in warn:
         print("△ " + w)
     t0 = time.time()
@@ -313,7 +329,7 @@ def make(folder, final=False, seen=None):
     except ddrender.Stop as e:
         stop(str(e))
     print(f"用了 {time.time() - t0:.0f} 秒")
-    ok = check(out, t, bool(song or talk))
+    ok = check(out, t, bool(song or talk or voice))
     return ok
 
 

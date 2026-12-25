@@ -115,7 +115,8 @@ main{max-width:640px;margin:0 auto;padding:12px 12px 110px}
     <div id="mineBox" style="display:none;margin-top:10px"><label class="btnlike">📱 選照片／影片<input type="file" id="files" multiple accept="image/*,video/*" hidden></label><p class="note" id="mineMsg" style="margin:6px 0 0">最少 3 個、最多 12 個。只在這支手機裡用，不會上傳。</p></div>
     <div id="museBox" style="display:none;margin-top:12px"><p class="note" style="margin:0 0 10px">照片和影片等一下直接傳到你跟 Muse 的對話，或貼雲端硬碟連結，這裡先不用選。</p>
       <b>這支片想講什麼？</b><textarea id="talk" maxlength="600" style="margin-top:6px" placeholder="例：今天去市集，重點放小吃，語氣輕鬆"></textarea>
-      <b style="display:block;margin-top:10px">影片裡有人講話嗎？</b><div class="cards" id="c-live" style="margin-top:6px"></div></div>
+      <b style="display:block;margin-top:10px">影片要有人講話嗎？</b><div class="cards" id="c-live" style="margin-top:6px"></div>
+      <div id="dubBox" style="display:none;margin-top:10px"><b>用哪個聲音念？</b><div class="cards" id="c-voice" style="margin-top:6px"></div><p class="note" style="margin:8px 0 0">要用你自己的 Gemini 金鑰，費用算在你的 Google 帳號。沒有金鑰就選「沒有，配樂就好」，一樣能剪。<b>金鑰不要貼在對話裡</b>，Muse 會給你安全的輸入框。</p></div></div>
     <div id="thumbs"></div><p class="note" style="margin:8px 0 0" id="thNote">點一下可以拿掉不要的。</p></div>
   <div class="q"><h2><span class="n">3</span>片頭片名標題</h2><p class="hint">片名用專門的標題出場，跟字幕分開。</p><div class="cards" id="c-ta"></div>
     <div id="pvBox"><canvas id="pv" width="360" height="640"></canvas><div class="note" style="margin:0"><b style="color:var(--tx)">片頭會長這樣</b><br>片名、色調、直橫改了，這裡馬上跟著變。</div></div></div>
@@ -197,7 +198,7 @@ const MOODS=[{v:'看著辦',ic:'🤖',d:'AI 照影片類型挑'},{v:'不要音�
 const CARDS=[{v:'一般字幕',p:'今天天氣很好',s:'font-size:14px;text-shadow:0 1px 3px #000'},{v:'綜藝風',p:'太扯了吧',s:'font-size:20px;color:#ffd400;-webkit-text-stroke:1px #c4201a'},{v:'極簡質感',p:'慢慢來，比較快',s:'font-weight:300;font-size:14px;letter-spacing:2px'},{v:'可愛手帳',p:'小確幸 ♡',s:'background:#ffe1ea;color:#a83c62;border-radius:12px;padding:4px 12px;place-self:center'}];
 const TONES=[{v:'AI 幫我調'},{v:'原色'},{v:'鮮豔'},{v:'復古'},{v:'冷調'},{v:'暖調'},{v:'黑白'}];
 const TRANS=[{v:'AI 看著辦',ic:'🤖',d:'每個接點自己挑'},{v:'直接切',ic:'✂️',d:'最常見，乾淨俐落'},{v:'柔和淡入淡出',ic:'☁️',d:'溫柔、感人的片'},{v:'動感轉場',ic:'⚡',d:'滑動換畫面'},{v:'閃白',ic:'✨',d:'回憶、驚喜、旅遊'},{v:'推近換景',ic:'📷',d:'換畫面時拉近'}];
-const S={title:'',form:'vlog 生活紀錄',has:ROOM?MU:'示範素材',ta:'AI 幫你搭',ratio:'直式 9:16',len:'15 秒',mood:'看著辦',card:'一般字幕',tone:'AI 幫我調',trans:'AI 看著辦',live:'沒有，配樂就好',talk:''};
+const S={title:'',form:'vlog 生活紀錄',has:ROOM?MU:'示範素材',ta:'AI 幫你搭',ratio:'直式 9:16',len:'15 秒',mood:'看著辦',card:'一般字幕',tone:'AI 幫我調',trans:'AI 看著辦',live:'沒有，配樂就好',voice:'女聲・親切年輕',talk:''};
 const tname=()=>S.title.trim()||(S.has===MU?'我的影片':S.has==='示範素材'?'週末去喝咖啡':'我的影片');
 function cards(id,list,key,inner,after){const el=$(id);el.innerHTML='';list.forEach(o=>{const b=document.createElement('div');b.className='c'+(S[key]===o.v?' sel':'');b.tabIndex=0;b.setAttribute('role','button');b.dataset.v=o.v;b.innerHTML=inner(o);
   const go=()=>{S[key]=o.v;$$('.c',el).forEach(x=>x.classList.toggle('sel',x===b));after&&after(o);preview()};
@@ -212,7 +213,7 @@ function drawCards(){
   cards('c-ratio',RATIOS,'ratio',o=>{const k=46/Math.max(o.w,o.h);return `<div class="rt"><i style="width:${o.w*k}px;height:${o.h*k}px"></i></div><b>${o.v}</b><small>${o.d}</small>`});
   cards('c-mood',MOODS,'mood',o=>basic(o)+(o.m?`<button class="try" data-m="${o.m}">▶ 試聽</button>`:''));
   $$('.try').forEach(b=>b.onclick=e=>{e.stopPropagation();tryMusic(b)});
-  cards('c-live',[{v:'沒有，配樂就好',ic:'🎵'},{v:'有，要留原聲',ic:'🎤'}],'live',basic);$('talk').oninput=e=>S.talk=e.target.value;
+  cards('c-live',[{v:'沒有，配樂就好',ic:'🎵'},{v:'有，要留原聲',ic:'🎤'},{v:'AI 配音',ic:'🤖',d:'AI 念旁白，要自己的 Gemini 金鑰'}],'live',basic,()=>{$('dubBox').style.display=S.live==='AI 配音'?'':'none'});cards('c-voice',['女聲・親切年輕','女聲・溫柔療癒','男聲・親切年輕','男聲・穩重專業'].map(v=>({v})),'voice',basic);$('talk').oninput=e=>S.talk=e.target.value;
   cards('c-card',CARDS,'card',picd);cards('c-trans',TRANS,'trans',basic);
   cards('c-tone',TONES,'tone',o=>`<div class="pic" style="background-image:url(${A.img.p07});filter:${CSSF[o.v]||'none'}"></div><b>${o.v}</b>`)}
 $('titleIn').oninput=e=>{S.title=e.target.value;preview()};
@@ -422,7 +423,7 @@ const HOME='~/diandian-muse';
 const KEEP={get(){try{return JSON.parse(localStorage.getItem('ddMuse')||'null')}catch(e){return null}},set(v){try{v?localStorage.setItem('ddMuse',JSON.stringify(v)):localStorage.removeItem('ddMuse')}catch(e){}}};
 let MJ=null;   // {step:'剪片單'|'意見'|'過案',title,ver,text}
 const block=(h,o)=>h+'\n```json\n'+JSON.stringify(o,null,1)+'\n```';
-function sheet(){const o={種類:'剪片單',版本:1,...DD.session(),想講什麼:S.talk.trim(),原聲:S.live==='有，要留原聲'};
+function sheet(){const o={種類:'剪片單',版本:1,...DD.session(),想講什麼:S.talk.trim(),原聲:S.live==='有，要留原聲',配音:S.live==='AI 配音'?S.voice:null};
   MJ={step:'剪片單',title:tname(),ver:0,text:block(`【點點剪 剪片單】請用你裝好的點點剪（${HOME}）剪這支片，照 ${HOME}/README_安裝說明.md 的「收到剪片單」做。素材我傳在這個對話，或給你雲端連結。`,o)};KEEP.set(MJ);museUI();tab('prog')}
 function noteSheet(){const o={種類:'審片意見',片名:MJ.title,看的版本:JOB.ver,意見:JOB.notes.map(n=>({秒:Math.round(n.t*10)/10,要改什麼:n.text,...(n.ink?{圈起來的位置:inkBox(n.ink)}:{})}))};
   MJ={...MJ,step:'意見',ver:JOB.ver,text:block(`【點點剪 審片意見】請照 ${HOME}/README_安裝說明.md 的「收到審片意見」改這支片，每一條都跟我說有沒有做到。`,o)};KEEP.set(MJ);museUI();tab('prog')}
