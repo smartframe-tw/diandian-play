@@ -267,7 +267,7 @@ def scan(f, ch):
           f'  ~/diandian-muse/py ask_user.py "{f}" 要審什麼')
 
 
-LOOK = {"腳本": (".md", ".txt"), "片名標題": (".mp4", ".png"), "字卡": (".png", ".jpg", ".mp4"), "動畫特效": (".mp4", ".png"), "配音": (".wav", ".mp3", ".m4a")}
+LOOK = {"預覽片": (".mp4",), "腳本": (".md", ".txt"), "片名標題": (".mp4", ".png"), "字卡": (".png", ".jpg", ".mp4"), "動畫特效": (".mp4", ".png"), "配音": (".wav", ".mp3", ".m4a")}
 
 
 SCRIPT_FORM = """每一段照這樣寫，段跟段空一行：
@@ -326,6 +326,8 @@ def look(a):
     if not want:
         return print("不用給他看，直接剪到成片")
     items, files, lack = [], [], []
+    if (f / "_ir" / "審查" / "預覽片.mp4").is_file():      # 先剪了一版預覽：放最前面，跟其他樣一起給他看
+        want = ["預覽片", *want]
     for k in want:
         hit = next((p for e in LOOK[k] for p in [f / "_ir" / "審查" / (k + e)] if p.is_file() and p.stat().st_size > (20 if e in (".md", ".txt") else 2000)), None)
         if not hit:

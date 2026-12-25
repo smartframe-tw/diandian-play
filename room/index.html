@@ -2327,12 +2327,23 @@ function tidyAsk(q){if(q==null||q===false||q==='')return null;if(typeof q==='str
   if(o.options!=null){o.options=list(o.options).map(word).filter(Boolean);if(!o.options.length)delete o.options}
   if(o.form&&typeof o.form==='object'&&o.form.options!=null)o.form={...o.form,options:list(o.form.options).map(word).filter(Boolean)};
   if(o.items!=null)o.items=list(o.items).map(a=>tidyItem(a,t)).filter(Boolean).map(it=>{if(it.group==='素材'||it.group==='Log'||t==='素材'||t==='Log'||t==='挑素材')return it;const n=seen[it.name]=(seen[it.name]||0)+1;return n>1?{...it,name:it.name+' '+n}:it});return o}
+/* Muse 說「等你回答」，東西卻放在別的欄位（preview、script、voice…）：撿回來排成要看的清單，不叫用戶去對話確認 */
+const LOOSE=[['腳本',['script','script_url','script_text','腳本'],'text'],['預覽片',['preview','preview_url','preview_video','preview_video_url','sample','預覽'],'video'],['片名標題',['title_card','title_card_url','title_anim','title_anim_url','片名標題'],'image'],['字卡',['card','cards','card_url','caption_card','text_card','字卡'],'image'],['動畫特效',['motion','motion_fx','motion_url','fx','fx_url','effects','動畫特效'],'image'],['配音',['voice','voice_url','audio','audio_url','narration','voiceover','配音'],'audio'],['分鏡',['storyboard','storyboard_url','分鏡'],'image']];
+const isUrl=u=>/^(https?:|blob:|data:|\/)\S+$/i.test(u),EXT=u=>(String(u).split(/[?#]/)[0].match(/\.(\w{2,5})$/)||['',''])[1].toLowerCase();
+function mediaKind(u,d){const x=EXT(u);return /^(mp4|webm|mov|m4v)$/.test(x)?'video':/^(wav|mp3|m4a|aac|ogg)$/.test(x)?'audio':/^(png|jpe?g|webp|gif)$/.test(x)?'image':/^(md|txt|srt|json)$/.test(x)?'text':d}
+function loose(o){const L=[];for(const [name,ks,d] of LOOSE)for(const k of ks){const v=o[k];if(v==null||v===''||typeof v==='boolean')continue;
+    for(const one of Array.isArray(v)?v:[v]){const u=link(one),w=typeof one==='string'?one.trim():word(one);if(isUrl(u))L.push({name,[mediaKind(u,d)==='text'?'text':mediaKind(u,d)]:u});else if(d==='text'&&w.length>20)L.push({name,text:w})}if(L.some(x=>x.name===name))break}
+  return L}
+/* 文字內容給的是檔案網址：請後端把檔案送來再顯示 */
+const TX={};function textOf(t){t=String(t||'').trim();if(!isUrl(t)||/\s/.test(t))return t;if(!TX[t]){TX[t]='載入中…';getFile(t).then(b=>b.text()).then(x=>TX[t]=x.trim()||'（檔案是空的）').catch(e=>TX[t]='⚠️ 這份文字載不到（'+(e&&e.message||e)+'），請截圖給你的 Muse').then(()=>{SHOWN='';if(MJ)jobUI()})}return TX[t]}
 function tidyS(o){const n=typeof o.pct==='string'?parseFloat(o.pct):+o.pct;o.pct=n>0&&n<1?n*100:n||0;
   for(const k of ['label','error','chat','title','phase'])if(o[k]!=null&&typeof o[k]!=='string')o[k]=word(o[k]);
   o.did=list(o.did??o.done??o.steps).map(d=>({text:word(d).replace(/^[✓✔✅△⚠️•·\-\s]+/u,''),ok:!(d&&typeof d==='object'&&(d.ok===false||/fail|error|失敗|沒做到/i.test(String(d.status||'')))||/^\s*△/.test(word(d)))})).filter(d=>d.text);
   o.phases=list(o.phases).map(word).filter(Boolean);
   if(o.acts){const a=Array.isArray(o.acts)||typeof o.acts==='string'?{list:o.acts}:{...o.acts};a.list=list(a.list).map(r=>Array.isArray(r)?[word(r[0]),word(r.slice(1))||'']:r&&typeof r==='object'?[word(r.time||r.at),word(r)]:['',word(r)]).map(r=>r[1]?r:['',r[0]]).filter(r=>r[1]&&!/^\d{1,2}:\d{2}$/.test(r[1]));o.acts=a}
-  if(o.ask!=null)o.ask=tidyAsk(o.ask);return o}
+  if(o.ask!=null)o.ask=tidyAsk(o.ask);
+  if(/^(等你回答|等你審|等你確認|等待確認)$/.test(o.stage)&&!normAsk(o.ask)){const L=loose({...o,...(o.ask&&typeof o.ask==='object'&&!Array.isArray(o.ask)?o.ask:{})});o.stage='等你回答';if(L.length)o.ask=tidyAsk({id:'開剪前確認',kind:'開剪前確認',title:'開剪前看一次，按一次就好',items:L})}
+  if(o.ask&&o.ask.items)o.ask.items=o.ask.items.map(it=>it.text?{...it,text:textOf(it.text)}:it);return o}
 /* Muse 或後端寫法稍微不同也要認得：剪好了就一定跳到影片審查 */
 function normS(s){if(!s||typeof s!=='object')return s||{};const v=typeof s.video==='string'?{url:s.video}:{...(s.video||{})};
   v.url=v.url||s.video_url||s['video.url']||'';v.version=+(v.version||s.video_version||s['video.version']||s.version||0)||undefined;v.review_url=v.review_url||s.review_url||s['video.review_url']||undefined;
@@ -2372,12 +2383,12 @@ function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellB
   if(q&&MJ.sent&&MJ.sent.key===k){waited=Date.now()-MJ.sent.at;q=null;st='剪片中'}   // 剛剛按過了，Muse 還沒收
   if(q&&q.type==='開剪前確認'&&MJ.yes&&MJ.yes.job===MJ.id&&MJ.yes.k===askSame(q)&&MJ.yes.n<3&&!waited){MJ.yes.n++;MJ.sent={key:k,at:Date.now(),say:'你剛剛已經說可以了，叫它直接剪',was:s.label};saveMJ();
     rpc('dd_submit',{job_id:MJ.id,kind:'回答',title:MJ.title,version:MJ.ver||0,data_json:JSON.stringify({...MJ.yes.data,'備註':'同一份他已經按過「可以」，不要再問，直接剪到成片'})}).catch(()=>{MJ.sent=null;MJ.yes.n=9;saveMJ()});waited=1;q=null;st='剪片中'}
-  if(!q&&st==='等你回答')st='剪片中';
-  const idle=ST?idleMin(s,st,q):0,cut=MISS>=5,stop=st==='錯誤'||st==='暫停',call=st===ASKC||idle>0||cut||waited>90000;
+  const none=!q&&!waited&&st==='等你回答'&&!(MJ.sent&&Date.now()-MJ.sent.at<90000);if(!q&&st==='等你回答')st='剪片中';
+  const idle=ST?idleMin(s,st,q):0,cut=MISS>=5,stop=st==='錯誤'||st==='暫停',call=!none&&(st===ASKC||idle>0||cut||waited>90000);
   phases(STEP[st]??1);$('ptitle').textContent=MJ.title;
   const ph=s.phases||[],pi=ph.indexOf(s.phase);$('phases2').innerHTML=ph.length?ph.map((p,i)=>`<span class="ph ${i<pi||st==='完成'?'ok':i===pi?'on':''}">${i<pi||st==='完成'?'✓ ':''}第 ${i+1} 段：${E(p)}</span>`).join(''):'';
-  $('stage').textContent=cut?'連不到 Muse':call?ASKC:q?'等你看：'+(q.title||CPN[q.type]||'先給你看'):stop?'先停在這':st==='等待'?'送出了，等 Muse 開工':st;
-  $('plabel').textContent=cut?'上面的進度不會再更新，會自己一直試。網路沒問題的話，到跟 Muse 的對話看一下它還在不在。'
+  $('stage').textContent=none?'Muse 還沒把要你看的東西放上來':cut?'連不到 Muse':call?ASKC:q?'等你看：'+(q.title||CPN[q.type]||'先給你看'):stop?'先停在這':st==='等待'?'送出了，等 Muse 開工':st;
+  $('plabel').textContent=none?'它說要給你看，可是這裡沒有內容。沒看到東西不用確認，按下面叫它放上來。':cut?'上面的進度不會再更新，會自己一直試。網路沒問題的話，到跟 Muse 的對話看一下它還在不在。'
     :waited>90000?'你按的有存起來，但 Muse 還沒有來收。按下面「請 Muse 接著做」，剛剛審過的不用再按一次。'
     :waited||fresh?MJ.sent.say+'，好了會再叫你。'
     :bare&&!cut?'Muse 還在準備要給你看的東西，做好會叫你。':s.chat&&st===ASKC?s.chat:idle?`Muse 已經 ${idle} 分鐘沒有動靜。最常見是它在對話裡等你按「允許」或回答，或今天的用量用完了；也可能只是在算比較久的東西。`
@@ -2385,17 +2396,19 @@ function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellB
   $('pcard').className='card'+(stop||call?' err':st==='完成'?' done':'');
   const run=WORK.includes(st)&&!call;$('pbar').style.display=run?'':'none';PTO=Math.max(0,Math.min(100,+s.pct||0));if(PCT>PTO+10||PCT<PTO-40)PCT=PTO;tick();drawActs(s,run);
   drawAsk(q,k);
-  const key=[st,stop,call,idle>0,cut,waited>90000,JSON.stringify(s.did||[]),!!q].join('|');
+  const key=[none,st,stop,call,idle>0,cut,waited>90000,JSON.stringify(s.did||[]),!!q].join('|');
   if(key!==SHOWN){SHOWN=key;
     $('pact').innerHTML=(stop?`<div class="srcb bad" data-dd-feature="prog_error_state">背景剪片停下來了，照上面的說明接著做就好。做到一半的都還在，按下面會從停下來的地方接著做。</div>`:'')
       +(call&&!cut?`<div class="srcb wrn" data-dd-feature="progress_chat_mode">到你跟 Muse 的對話看一下。它繼續做，這一頁就會接著動；沒有在等你的話，按下面叫它接著做。</div>`:'')
       +((s.did||[]).length&&!q?`<ul class="did">${s.did.map(d=>`<li>${d.ok===false?'△':'✓'} ${E(d.text)}</li>`).join('')}</ul>`:'')
       +(st==='等你審片'?'<div data-dd-feature="prog_open_review"><button class="main big" id="goRev">👀 打開點點審</button><p class="note">剪好了會自動跳過去。看影片、標意見，按「送出」後會回到這裡；沒標任何修改就是過案。</p></div>':'')
       +(stop?`<button class="main big" id="retry">${st==='暫停'?'接著做':'再試一次'}</button>`:call&&!cut?'<button class="main big" id="retry">請 Muse 接著做</button>':'')
+      +(none?'<button class="main big" id="putup">請 Muse 把內容放上來</button>':'')
       +(waited>90000?'<button class="big" id="reask">再看一次剛剛那份</button>':'')
       +(st==='完成'?'<button class="main big" id="goDone">✅ 去拿影片</button>':'')
       +(q?'':run||st==='等待'?'<p class="note">可以先去做別的事，要你看的東西會出現在這一頁。</p>':'')+'<button class="big" id="mnew">＋ 再剪一支</button>';
     if($('goRev'))$('goRev').onclick=()=>ddTab('rev');if($('goDone'))$('goDone').onclick=()=>ddTab('rev');if($('reask'))$('reask').onclick=()=>{MJ.sent=null;saveMJ();ASKK='';SHOWN='';jobUI()};
+    if($('putup'))$('putup').onclick=()=>deliver({step:'重試',title:MJ.title,ver:MJ.ver},{'種類':'重試','停在':'等你回答，但房間裡沒有內容','說明':'用戶什麼都沒看到，這不算確認。把腳本、預覽片、片名標題、字卡、動畫特效、配音放進 ask.items 再給他看一次，不要往下剪'});
     if($('retry'))$('retry').onclick=async()=>{if(idle&&!await ask('叫 Muse 接著做？如果它其實還在算，可能會重做一小段。',{ok:'接著做'}))return;deliver({step:'重試',title:MJ.title,ver:MJ.ver},{'種類':'重試','停在':s.label||''})};
     $('mnew').onclick=async()=>{if(!await ask('開始剪新的一支？這支剪好的影片還在你的 Muse 裡，可以跟它要。',{ok:'剪新的一支'}))return;stopFlash();DB.set('job',null);DB.set('draft',null);try{localStorage.removeItem('ddDict');localStorage.removeItem('ddImg')}catch(e){}NODRAFT=true;if(window.DD_STRICT){MJ=null;ST=null;extOff();jobUI();ddTab('pick')}else location.reload()}}
   if(s.lists)takeLists(s.lists);
@@ -2458,7 +2471,7 @@ async function mend(el){const u=el.dataset.u0||(el.dataset.u0=el.getAttribute('s
   const say=t=>{let d=el.nextElementSibling;if(!d||!d.classList.contains('nofile')){if(!t)return;d=document.createElement('div');d.className='nofile';el.after(d)}d.innerHTML=t;const b=d.querySelector('button');if(b)b.onclick=()=>{delete GOT[u];say('載入中…');mend(el)}};
   const on=s=>new Promise(r=>{const v=el.tagName!=='IMG',ok=v?'loadedmetadata':'load',f=x=>()=>{el.removeEventListener(ok,A);el.removeEventListener('error',B);r(x)},A=f(true),B=f(false);el.addEventListener(ok,A);el.addEventListener('error',B);el.src=s;if(v)el.load();setTimeout(B,20000)});
   await new Promise(r=>setTimeout(r,1200));if(!el.isConnected)return;let why='';
-  let ok=await on(u);if(!ok)try{const b=await getFile(u),x=URL.createObjectURL(b);ok=await on(x);if(!ok&&b.size<25e6)ok=await on(await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}));if(!ok)why='檔案拿到了，但打不開';else{const a=el.parentNode&&el.parentNode.querySelector('a[download]');if(a&&a.getAttribute('href')===u)a.href=el.src}}catch(e){why=String(e&&e.message||e)}
+  let ok=await on(u);if(!ok)try{const b=await getFile(u),x=URL.createObjectURL(b);if(el.tagName==='IMG'&&/^(video|audio)\//.test(b.type)){const n=document.createElement(b.type.split('/')[0]);n.controls=true;n.playsInline=true;n.dataset.u0=u;n.dataset.mend='1';n.src=x;el.replaceWith(n);return}ok=await on(x);if(!ok&&b.size<25e6)ok=await on(await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}));if(!ok)why='檔案拿到了，但打不開';else{const a=el.parentNode&&el.parentNode.querySelector('a[download]');if(a&&a.getAttribute('href')===u)a.href=el.src}}catch(e){why=String(e&&e.message||e)}
   el.style.display=ok?'':'none';say(ok?'':'⚠️ 這個檔載不到（'+E(why)+'）。<button type="button">再試一次</button> 還是不行，請截圖給你的 Muse')}
 document.addEventListener('error',e=>{const el=e.target;if(!el||!/^(IMG|VIDEO|AUDIO)$/.test(el.tagName)||!el.closest('#p-prog,#p-rev,#p-mine'))return;if(el.dataset.mend)return;
   const u=el.getAttribute('src')||'';if(!u||/^(data|blob):|^assets\//.test(u))return;e.stopPropagation();mend(el)},true);
