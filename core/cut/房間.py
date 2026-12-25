@@ -168,7 +168,7 @@ def habit(d):
     import habits, style_lib
     act, cat, n = d.get("動作"), d.get("類別"), str(d.get("名稱") or "").strip()
     if act == "整理這支":
-        return print("照 做法 寫好 _ir/審查/學習清單.md，全文用 dd_report 放進 habits_todo（{\"text\":全文}），房間的「完成」會給他看。先不要存")
+        return print("照 做法 寫好 _ir/審查/學習清單.md，全文用 dd_report 放進 habits_todo（{\"text\":全文}），房間的「越用越像你」會給他看。先不要存")
     if act in ("照這樣記", "先不要記", "送出回報", "不送回報"):
         import auto_run
         w = str(d.get("內容") or "").strip()
