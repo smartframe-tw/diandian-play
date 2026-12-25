@@ -1,0 +1,60 @@
+{
+ "色調": {
+  "AI 幫我調": {
+   "模式": "filter",
+   "filter": "normalize=blackpt=black:whitept=white:smoothing=24:independence=0.4:strength=0.7,eq=saturation=1.05"
+  },
+  "原色": {
+   "模式": "filter",
+   "filter": "null"
+  },
+  "鮮豔": {
+   "模式": "filter",
+   "filter": "eq=saturation=1.8:contrast=1.12,colorchannelmixer=rr=1.05:gg=1.05:bb=1.05"
+  },
+  "復古": {
+   "模式": "filter",
+   "filter": "colorchannelmixer=rr=.5751:rg=.5383:rb=.1323:gr=.2443:gg=.7802:gb=.1176:br=.1904:bg=.3738:bb=.3917,eq=saturation=0.75:contrast=0.9,colorchannelmixer=rr=1.08:gg=1.08:bb=1.08"
+  },
+  "冷調": {
+   "模式": "filter",
+   "filter": "eq=saturation=0.8:contrast=1.08,colorchannelmixer=rr=1.05:gg=1.05:bb=1.05,colorbalance=rs=-0.06:bs=0.1:rm=-0.08:bm=0.12:rh=-0.05:bh=0.08"
+  },
+  "暖調": {
+   "模式": "filter",
+   "filter": "eq=saturation=1.2,colorchannelmixer=rr=1.06:gg=1.06:bb=1.06,colorbalance=rs=0.08:bs=-0.08:rm=0.1:gm=0.03:bm=-0.1:rh=0.06:bh=-0.06"
+  },
+  "黑白": {
+   "模式": "filter",
+   "filter": "hue=s=0,eq=contrast=1.15"
+  }
+ },
+ "轉場": {
+  "直接切": {
+   "類型": "cut",
+   "秒數": 0
+  },
+  "柔和淡入淡出": {
+   "類型": "xfade",
+   "xfade": "fade",
+   "秒數": 0.5,
+   "音效": null
+  },
+  "推近換景": {
+   "類型": "punch_in",
+   "秒數": 0
+  },
+  "動感轉場": {
+   "類型": "xfade",
+   "xfade": "slideleft",
+   "秒數": 0.25,
+   "音效": null
+  },
+  "閃白": {
+   "類型": "xfade",
+   "xfade": "fadewhite",
+   "秒數": 0.4,
+   "音效": null
+  }
+ }
+}
