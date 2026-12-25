@@ -1,4 +1,4 @@
-# 給 Muse 看的安裝說明（v1.2.0-muse.3）
+# 給 Muse 看的安裝說明（v1.2.0-muse.4）
 
 你要在用戶自己的 Muse 裝好兩樣東西：**剪片程式**（放你的電腦）和**點點剪房間**（純網頁）。都已經做好了，不用寫程式。
 
@@ -16,10 +16,10 @@
 整行照貼：
 
 ```bash
-cd ~ && git clone --depth 1 -b v1.2.0-muse.3 https://github.com/smartframe-tw/diandian-play diandian-muse && bash ~/diandian-muse/安裝.sh
+cd ~ && git clone --depth 1 -b v1.2.0-muse.4 https://github.com/smartframe-tw/diandian-play diandian-muse && bash ~/diandian-muse/安裝.sh
 ```
 
-- 沒有 git：下載 `https://github.com/smartframe-tw/diandian-play/archive/refs/tags/v1.2.0-muse.3.zip`，解壓後資料夾改名 `~/diandian-muse`，再跑 `bash ~/diandian-muse/安裝.sh`。
+- 沒有 git：下載 `https://github.com/smartframe-tw/diandian-play/archive/refs/tags/v1.2.0-muse.4.zip`，解壓後資料夾改名 `~/diandian-muse`，再跑 `bash ~/diandian-muse/安裝.sh`。
 - `~/diandian-muse` 已經有了：直接跑 `bash ~/diandian-muse/安裝.sh`。
 - 裝好的樣子：最後一行是 `OK -> 裝好了`。它已經核對過每個檔的 SHA256，也真的剪過一支影片。
 - 自檢約 1～3 分鐘（預估，還沒在 Muse 上量過）。

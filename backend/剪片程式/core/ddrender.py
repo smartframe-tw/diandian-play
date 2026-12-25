@@ -1664,7 +1664,7 @@ def render(folder, final=False):
         if not (fontdir / ff.name).exists():
             shutil.copy2(ff, fontdir / ff.name)
         face = font_face(ff, fname)
-        fam = face["family"]
+        fam = face["ps"] or face["family"]      # 用這個字型檔專屬的名字：電腦裡有同家族的一般體時，寫家族名會挑錯粗細
     if subs and st.get("on", True):
         hl = "&H003FD2FF&"
         ev = []
