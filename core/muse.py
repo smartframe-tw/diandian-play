@@ -270,6 +270,48 @@ def scan(f, ch):
 LOOK = {"腳本": (".md", ".txt"), "片名標題": (".mp4", ".png"), "字卡": (".png", ".jpg", ".mp4"), "動畫特效": (".mp4", ".png"), "配音": (".wav", ".mp3", ".m4a")}
 
 
+SCRIPT_FORM = """每一段照這樣寫，段跟段空一行：
+【開場（0:00–0:08）】
+畫面：看到什麼（用素材就寫檔名和秒數）
+字卡：畫面上的大字（沒有就不寫）
+旁白：講的話（用他原本的聲音就寫「講話：」或名字）
+配樂：…
+音效：…"""
+
+
+def script_bad(t):
+    """腳本要分段、分影部和聲部，房間才排得成兩欄（跟電腦版一樣）。回傳哪裡不對，沒問題就是空的。"""
+    t = re.sub(r"[*#`]", "", t)
+    segs, out, cur = [], [], None
+    for ln in t.splitlines():
+        m = re.match(r"\s*【(.+)】\s*$", ln)
+        if m:
+            cur = [m[1], []]
+            segs.append(cur)
+        elif cur:
+            cur[1].append(ln)
+        else:
+            out.append(ln)
+    tag = lambda L, k: any(re.match(rf"\s*({k})[^：:\n]{{0,6}}[：:]", x) for x in L)
+    see = [s for s in segs if tag(s[1], "畫面")]
+    if not see:
+        return "沒有分段，也沒有分影部、聲部"
+    if tag(out, "旁白|畫面"):
+        return "旁白或畫面寫在段落外面，要拆進每一段"
+    hear = r"\s*(?!畫面|字卡|字幕|備註|說明)[A-Za-z\u4e00-\u9fff][^：:\n]{0,14}[：:]\s*\S"
+    no = [s[0] for s in see if not any(re.match(hear, x) for x in s[1])] + [s[0] for s in segs if s not in see and tag(s[1], "旁白")]
+    return "這幾段少了畫面或聲音：" + "、".join(no) if no else ""
+
+
+def style_check(f, files):
+    """選了「做成動畫」：樣張跟他選的畫風圖比過、登記過才准給用戶看（跟電腦版同一支 style_ref.py）。"""
+    import style_ref
+    mine = [Path(x["path"]) for x in files if Path(x["path"]).suffix.lower() in (".png", ".jpg", ".mp4")]
+    bad = style_ref.check(f, files=mine) if mine else []
+    if bad:
+        stop("還不能給用戶看：" + bad[0])
+
+
 def look(a):
     """印出 dd_report 要用的內容：一個 ask，裡面每一樣都有真的東西。缺一樣就停，不准拿空的去問用戶。"""
     f = plan(a[0])
@@ -289,13 +331,18 @@ def look(a):
         if not hit:
             lack.append(f"{k}（放 _ir/審查/{k}{LOOK[k][0]}）")
         elif hit.suffix in (".md", ".txt"):
-            items.append({"name": k, "text": hit.read_text(encoding="utf-8-sig").strip()})
+            t = hit.read_text(encoding="utf-8-sig").strip()
+            bad = script_bad(t) if k == "腳本" else ""
+            if bad:
+                stop(f"腳本還不能給用戶看：{bad}。{SCRIPT_FORM}")
+            items.append({"name": k, "text": t})
         else:
             kind = "video" if hit.suffix == ".mp4" else "audio" if hit.suffix in (".wav", ".mp3", ".m4a") else "image"
             files.append({"key": f"ask.items.{len(items)}.{kind}", "path": str(hit.resolve())})
             items.append({"name": k})
     if lack:
         stop("還不能給用戶看，這幾樣還沒做好：" + "、".join(lack) + "。全部做好再一次給他看，不要一樣一樣問")
+    style_check(f, files)
     n = len(list((f / "_ir" / "審查").glob("問過_*.json"))) + 1
     d = {"patch": {"stage": "等你回答", "label": "開剪前請你看一次", "ask": {"id": f"開剪前{n}", "kind": "開剪前確認", "title": "開剪前看一次，按一次就好", "items": items}}, "files": files}
     write(f / "_ir" / "審查" / f"問過_{n}.json", d)

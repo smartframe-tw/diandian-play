@@ -32,7 +32,7 @@ window.ddReview=(()=>{
   let jsonpN=0;
   const parse=t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
   async function data(u){try{const r=await fetch(u);if(r.ok)return parse(await r.text())}catch(e){}
-    return new Promise(ok=>{const n=++jsonpN,s=document.createElement('script');window.ddReviewData=d=>{if(n===jsonpN)ok(d)};s.src=u;s.onload=()=>setTimeout(()=>ok(null),50);s.onerror=()=>ok(null);document.head.appendChild(s);setTimeout(()=>ok(null),20000)})}
+    return new Promise(ok=>{const n=++jsonpN,s=document.createElement('script');window.ddReviewData=d=>{if(n===jsonpN)ok(d)};s.src=u;s.onload=()=>setTimeout(()=>ok(null),50);s.onerror=async()=>{try{ok(parse(await (await ddReview.getFile(u)).text()))}catch(e){ok(null)}};document.head.appendChild(s);setTimeout(()=>ok(null),20000)})}
   async function info(o){
     const r=o.review||(o.reviewUrl?await data(o.reviewUrl):null)||{},x={...r};
     for(const k of ['url','blob','version','title','path','peaks','rate','cuts','marks','subStyle','thumbs','fonts','note','cues','lite','other'])if(o[k]!=null)x[k]=o[k];
@@ -40,6 +40,7 @@ window.ddReview=(()=>{
     x.title=x.title||'影片';x.version=x.version||1;
     x.state=o.state||get(key(o))||await back(o)||x.state||null;
     x.closable=o.closable!=null?o.closable:!o.mount;x.base=base();
+    if(x.url&&!x.blob&&ddReview.rescue){const b=await ddReview.rescue(x.url);if(b)x.blob=b}   // 影片網址播不動，改用後端送來的檔
     const D=window.DD_ASSETS;if(D)x.assets=Object.fromEntries(Object.entries(D).filter(([k])=>/^(clip|審片)\//.test(k)));
     return x}
   /* 放在房間裡時，高度＝從它的位置到畫面最下面；全螢幕＝蓋滿 */
@@ -72,4 +73,4 @@ window.ddReview=(()=>{
   addEventListener('keydown',e=>{const t=e.target;if(!F||!F.getClientRects().length||t!==document.body&&t!==document.documentElement)return;
     if(e.ctrlKey||e.metaKey?!/^z$/i.test(e.key):!/^( |ArrowLeft|ArrowRight|,|\.|x|v|Delete|Backspace|Escape)$/i.test(e.key))return;
     e.preventDefault();post({dd:'rev-key',key:e.key,code:e.code,ctrl:e.ctrlKey,meta:e.metaKey,alt:e.altKey})});
-  return{open,close,fit,pause:()=>post({type:'ddpause'}),theme:t=>post({type:'ddtheme',t}),get isOpen(){return !!F},onSend:null,onState:null,onTheme:null,onClose:null}})();
+  return{open,close,fit,pause:()=>post({type:'ddpause'}),theme:t=>post({type:'ddtheme',t}),get isOpen(){return !!F},rescue:null,getFile:null,onSend:null,onState:null,onTheme:null,onClose:null}})();

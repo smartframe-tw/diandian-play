@@ -10,6 +10,7 @@
 聲音（session.json 的 cut_helper.voice.ai.pick）：
   {"kind":"mine","name":…}   用戶存的角色（~/.cut-helper/聲音庫.json：voice／base_tone／speed／model／moods{情緒:{f0,sample,saved}}；
                              照描述做的多 type:designed、desc、gender；複製本人的多 type:replicated、source、consent 兩段錄音）
+  {"kind":"muse"}            Muse 自己的聲音（免費，有中國腔）：你用自己的語音功能念好，再加 --muse檔 <聲音檔> 收進來
   {"kind":"gemini"}          挑一個聲音：照 ai.gender＋ai.tone（特質）對到 Gemini 內建聲音
   {"kind":"gemini","desc":…,"voice":"voice_…"}   用戶自己寫的描述：Gemini Voice design 做的聲音；沒有 voice＝沒試聽過，這裡自己做一次並記住，重配不會換聲音
 情緒：voice.ai.mood（MOODS 其中一個）；voice.ai.mood_note 是用戶自己寫的，有寫就只照它。所有聲音都能選。
@@ -164,6 +165,8 @@ def pick_of(ch):
     p = ai.get("pick") or {}
     mood = mood_of(ch)
     speed = (ai.get("speed_pct") or 100) / 100
+    if p.get("kind") == "muse":
+        return "muse", "Muse 自己的聲音", None, None, 1, None, None
     if p.get("kind") == "company":
         return "company", p.get("key"), None, None, speed, p.get("key"), MODEL
     if p.get("kind") == "mine":
@@ -760,6 +763,19 @@ def main(argv):
     kind, label, gvoice, tone, speed, ckey, model = pick_of(ch)
     mood = mood_of(ch)
 
+    if kind == "muse":
+        src = Path(a[a.index("--muse檔") + 1]).expanduser() if "--muse檔" in a else None
+        if not src or not src.is_file():
+            die("用戶選的是「Muse 自己的聲音」（免費，不用金鑰）：用你自己的語音功能，照他選的" + str(((ch.get("voice") or {}).get("ai") or {}).get("gender") or "女聲")
+                + "，把下面這段整篇一次念成聲音檔，再跑同一行、最後加 --muse檔 <聲音檔>：\n" + text)
+        r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-ar", "48000", "-ac", "1", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode or not out.is_file():
+            die("這個聲音檔讀不進來：" + r.stderr[-200:])
+        chk = check_consistent(out)
+        log(ir, {"out": str(out), "kind": kind, "voice": label, "voice_id": "muse", "platform": "Muse", "sample": sample, "mood": mood,
+                 "time": time.strftime("%m-%d %H:%M"), "readings": used_readings, "text": orig_text, **chk})
+        print(f"OK -> {out}")
+        return
     if not agreed:
         die("Gemini 配音要花錢（1 分鐘約 NT$0.5），用戶還沒同意：頁面沒勾「同意花費」。"
             "對話模式先問用戶，用戶親口同意再加 --同意付費；背景模式不能自己加。")
