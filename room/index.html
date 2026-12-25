@@ -330,7 +330,7 @@ body:not(.tab-other) #foot{padding-bottom:130px}body:not(.tab-other) #wrap{paddi
 .bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}.askcard{text-align:left;border:2px solid var(--selbd);border-radius:12px;padding:14px;margin:14px 0}.askcard img,.askcard video{max-width:100%;border-radius:8px;margin:8px 0;display:block}.askcard audio{width:100%;margin:8px 0}.askcard .qt{white-space:pre-wrap;margin:8px 0}.did{text-align:left;padding-left:18px;font-size:15px}.askbg{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px}.askbox{background:var(--card);color:var(--tx);border-radius:14px;padding:20px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}.askbox p{margin:0 0 14px;white-space:pre-wrap;font-size:16px}.askbox input{margin-bottom:14px}.askbox div{display:flex;gap:10px;justify-content:flex-end}.askbox button{min-height:44px;padding:8px 18px}
 /* 影片進度：審查、提醒、AI 正在做什麼（跟電腦版進度頁同一套） */
 body{--vh:#7fb8ff;--ah:#ffc46b;--bad:#ff6b6b;--good:#3ccf7a}body.light{--vh:#1565c0;--ah:#9a5a00;--bad:#c62828;--good:#1e8a5a}
-#tabs{grid-template-columns:repeat(6,minmax(0,1fr))}#tabs button{position:relative}
+#tabs button{position:relative}
 #tabs button.hot::after{content:"";position:absolute;top:5px;right:7px;width:11px;height:11px;border-radius:50%;background:#e53935;animation:hotp 1s infinite alternate}@keyframes hotp{to{opacity:.35}}
 .dc{display:contents}
 #p-prog.wide{max-width:1080px}#p-mine{max-width:900px}
@@ -362,11 +362,11 @@ h3.sh{margin:14px 0 4px;font-size:15px}
 .hl0{list-style:none;padding:0;margin:8px 0 0}.hl0 li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}.hl0 li span{flex:1;min-width:0;overflow-wrap:anywhere}.hl0 button{flex:none;font-size:14px;min-height:36px}.hl0 li.going span{opacity:.45;text-decoration:line-through}
 .lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}.lst figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}.lst img,.lst video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}.lst figcaption{padding:8px;font-size:14px}.lst small{color:var(--mut);display:block}.lst .going{opacity:.45}
 .fold{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:6px;display:flex;gap:8px;align-items:center}.fold span{flex:1;min-width:0;overflow-wrap:anywhere}
-@media(max-width:760px){#tabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tabs [data-tab=mine],.pconly{display:none!important}
+@media(max-width:760px){.pconly{display:none!important}#tabs [data-tab=mine]{font-size:12px!important;letter-spacing:-.3px}
   .sp,.sp tbody,.sp tr,.sp td{display:block;width:auto!important}.sp tr:first-child{display:none}.sp td{border:0;padding:4px 0}.sp td.t{font-weight:700;font-size:15px;padding-top:12px;border-top:1px solid var(--line)}.sp .cl{display:block;font-size:14px;font-weight:700;margin-bottom:2px}.sp td:nth-child(2) .cl{color:var(--vh)}.sp td:nth-child(3) .cl{color:var(--ah)}
   #ddp{width:100vw}#ddp .ddh .phint{display:none}#pask .acts button{flex:1 1 100%}}
 .did{list-style:none;padding:0!important}
-#p-rev{max-width:none;padding:0}#p-rev #revWait{max-width:680px!important;margin:14px auto!important}#p-mine .card,#learnBox,#todoBox{text-align:left!important}.lst figcaption{text-align:left}
+#dact a.main{display:block;box-sizing:border-box;text-decoration:none;text-align:center;font-weight:700;background:var(--main)!important;color:var(--maintx)!important;border-color:var(--mainbd)}#p-rev{max-width:none;padding:0}#p-rev #revWait{max-width:680px!important;margin:14px auto!important}#p-mine .card,#learnBox,#todoBox{text-align:left!important}.lst figcaption{text-align:left}
 .pit img.ei,.askcard img.ei{display:inline-block;width:1.4em;height:1.4em;background:none;margin:0 2px;vertical-align:-.3em;border-radius:0}
 #pask .stick{position:sticky;bottom:0;z-index:3;background:var(--card);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0));margin-top:16px}#pask .stick #alNote{flex:1 1 100%;margin:0;text-align:center}#pask .stick #alNote:empty{display:none}
 @media(max-width:760px){#pask .stick button{flex:1 1 44%;padding:12px 6px}}
@@ -400,7 +400,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
 </section>
 <section class="pane" id="p-mine">
   <div class="card left" data-dd-feature="habits_tab"><h2>💛 越用越像你</h2><p class="note" style="margin:0">每支片輸出成片後，AI 會把你改過、抱怨過的地方整理成習慣存起來，下次剪片自動照做。學錯的、不想要的，按「刪掉」就好。</p></div>
-  <div class="card left" id="learnBox" data-dd-feature="prog_done_review_prompt" style="display:none"><h2>最後一步：越用越像你</h2><p class="note" style="margin:0 0 6px">讓 Muse 把這支片的修改和你的喜好整理成習慣，下一支就照著做。它會先列清單給你看，你說好才存。</p>
+  <div class="card left" id="learnBox" data-dd-feature="prog_done_review_prompt"><h2>最後一步：越用越像你</h2><p class="note" style="margin:0 0 6px">讓 Muse 把這支片的修改和你的喜好整理成習慣，下一支就照著做。它會先列清單給你看，你說好才存。</p>
     <button type="button" class="big main" id="bLearn">💛 幫我整理這支</button><p class="note" id="learnMsg" style="margin:8px 0 0"></p></div>
   <div class="card left" id="todoBox" style="display:none"></div>
   <div class="card left"><h2>我的習慣</h2><p class="note" style="margin:0">要 AI 判斷的偏好，例如喜歡溫暖色調、片頭不要太花。</p><div id="hHab"></div>
@@ -408,7 +408,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   <div class="card left"><h2>自動檢查</h2><p class="note" style="margin:0">可以用程式量的習慣，出片前每次都檢查，沒過會擋下來叫 AI 修。</p><div id="hChk"></div></div>
   <div class="card left"><h2>學來的風格</h2><p class="note" style="margin:0">從參考影片學到的字卡、片頭片名標題、動畫特效，在「點選」那一題可以直接點（標「學來的」）。</p><div id="hLrn"></div></div>
   <div class="card left"><h2>自製工具</h2><p class="note" style="margin:0">AI 為你寫過的特別做法，下次要做同樣的事先拿來用，不重寫。</p><div id="hTool"></div></div>
-  <div class="card left" data-dd-feature="habits_review_prompt"><h2>以前剪完的片，也讓 AI 記住</h2><p class="note">剛剪完的片按上面的「幫我整理這支」就好。以前在對話裡剪、已經關掉的片，才用下面這段貼到那支片的 Muse 對話。</p><textarea id="rp" readonly></textarea><button type="button" class="big" id="rpCopy">📋 複製檢討報告提示詞</button><p class="note" id="rpMsg" style="margin:8px 0 0"></p></div>
+  <div class="card left" data-dd-feature="habits_review_prompt"><h2>以前剪完的片，也讓 AI 記住</h2><p class="note">在這裡剪的片，按最上面的「幫我整理這支」就好，不用這一段。以前直接在對話裡剪的片才需要：複製下面這段貼給 Muse，並告訴它是哪一支片。</p><textarea id="rp" readonly></textarea><button type="button" class="big" id="rpCopy">📋 複製檢討報告提示詞</button><p class="note" id="rpMsg" style="margin:8px 0 0"></p></div>
 </section>
 </div>
 <div id="ddp"><div class="ddh"><b id="ddt"></b><span class="phint" style="margin:0">點一個效果看細節，按「用這個重做樣張」</span><button type="button" id="ddx">關閉</button></div><iframe id="ddf" title="挑一種效果"></iframe></div>
@@ -2390,6 +2390,8 @@ function phases(i){$('phases').innerHTML=PH.map((x,j)=>`<span class="ph ${j<i?'o
 function meta(s){if(!s)return;if(s.job_id)DB.set('lastJob',s.job_id);
   if(s.habits&&JSON.stringify(s.habits)!==JSON.stringify(HB)){HB=s.habits;DB.set('habits',HB);GONE=GONE.filter(g=>hbHas(g));DB.set('gone',GONE);if($('p-mine').classList.contains('on'))drawMine()}
   if(s.keys&&JSON.stringify(s.keys)!==JSON.stringify(KEYS)){KEYS=s.keys;DB.set('keys',KEYS);drawKey()}}
+/* 「幫我整理這支」一直看得到；還不能按就講清楚什麼時候可以（老闆 12-26：找不到這顆） */
+function learnUI(on){const b=$('bLearn'),m=$('learnMsg');if(b.dataset.on===String(on)&&b.dataset.t===(MJ?MJ.title:''))return;b.dataset.on=on;b.dataset.t=MJ?MJ.title:'';b.disabled=!on;m.textContent=on?(MJ.title?'要整理的是「'+MJ.title+'」':''):MJ?'這支片輸出成片後，就可以按。':'剪好第一支片後，就可以按。'}
 function drawKey(){const k=KEYS&&KEYS.gemini;INFO.voices.has_key=k!==false;$('keyState').textContent=k===true?'✅ 設定好了':k===false?'❌ 還沒設定':'還不知道，第一次送出後 Muse 會檢查';$('keyHow').style.display=k===true?'none':''}
 /* 多久沒有動靜：進度內容一直沒變就算，不讓進度條假裝在跑 */
 function idleMin(s,st,q){const sig=JSON.stringify([s.stage,s.pct,s.label,s.did,s.acts&&(s.acts.at||s.acts.list),s.updated_at,q&&q.id]);
@@ -2404,7 +2406,7 @@ const askKey=q=>JSON.stringify([q.id,q.type,q.title,q.text,(q.items||[]).map(i=>
 const askSame=q=>JSON.stringify((q.items||[]).filter(i=>i.text).map(i=>i.text.replace(/\s/g,'')).filter(t=>t.length>20))+(q.items||[]).length;   /* 腳本一樣、樣數一樣，就是同一份 */
 const CPN={'開剪前確認':'開剪前確認','花費':'會花錢的地方','資料來源':'資料來源','腳本':'腳本','樣張':'樣張','問題':'有件事要你決定','說明':'審片前的提醒','學習清單':'這次學到的','回報':'要不要回報','素材':'網路素材','配音':'配音試聽','挑素材':'挑素材','Log':'灰灰的素材要不要還原'};
 function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellBtn();
-  if(!MJ){phases(0);$('phases2').innerHTML='';$('ptitle').textContent='';$('stage').textContent='還沒開始剪';$('plabel').textContent='到「點選」選好，按「送出給 AI」，進度就會出現在這裡：階段、百分比、中途審查、樣張、配音試聽都在這一頁。';$('pact').innerHTML='';$('pask').innerHTML='';ASKK='';$('pbar').style.display=$('pacts').style.display='none';$('pcard').className='card';$('p-prog').classList.remove('wide');$('dstage').textContent='還沒完成';$('dlabel').textContent='影片審查按「✓ 沒問題，輸出成片」，高畫質影片會放在這裡。';$('dact').innerHTML='';$('doneBox').style.display='none';$('revWait').style.display='';$('learnBox').style.display='none';return}
+  if(!MJ){phases(0);$('phases2').innerHTML='';$('ptitle').textContent='';$('stage').textContent='還沒開始剪';$('plabel').textContent='到「點選」選好，按「送出給 AI」，進度就會出現在這裡：階段、百分比、中途審查、樣張、配音試聽都在這一頁。';$('pact').innerHTML='';$('pask').innerHTML='';ASKK='';$('pbar').style.display=$('pacts').style.display='none';$('pcard').className='card';$('p-prog').classList.remove('wide');$('dstage').textContent='還沒完成';$('dlabel').textContent='影片審查按「✓ 沒問題，輸出成片」，高畫質影片會放在這裡。';$('dact').innerHTML='';$('doneBox').style.display='none';$('revWait').style.display='';learnUI(false);return}
   let st=s.stage||'等待';if(st==='等你審')st='等你回答';if(s.chat&&!s.ask)st=ASKC;let q=normAsk(s.ask);const bare=!!s.ask&&!q;const k=q?askKey(q):'';let waited=0,fresh=!q&&MJ.sent&&MJ.sent.say&&s.label===MJ.sent.was&&WORK.includes(st)&&Date.now()-MJ.sent.at<600000;
   if(q&&MJ.sent&&MJ.sent.key===k){waited=Date.now()-MJ.sent.at;q=null;st='剪片中'}   // 剛剛按過了，Muse 還沒收
   if(q&&q.type==='開剪前確認'&&MJ.yes&&MJ.yes.job===MJ.id&&(MJ.yes.k===askSame(q)||!(q.items||[]).some(i=>i.text))&&MJ.yes.n<3&&!waited){MJ.yes.n++;MJ.sent={key:k,at:Date.now(),say:'你剛剛已經說可以了，叫它直接剪',was:s.label};saveMJ();
@@ -2444,9 +2446,9 @@ function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellB
   if(s.lists)takeLists(s.lists);
   if(st==='等你審片'&&!old&&s.video&&s.video.url){const v=s.video.version?s.video.version+'|'+s.video.url.split('?')[0]:s.video.url;
     if(MJ.shown!==v||!V){const same=MJ.shown===v;MJ.shown=v;MJ.ver=s.video.version||(MJ.ver||0)+(same?0:1);saveMJ();extOpen(s.video.url)}}
-  const d=st==='完成'&&s.final_url;$('dstage').textContent=d?'完成了':st==='完成'?'剪好了':'還沒完成';$('dlabel').textContent=d?MJ.title:'高畫質影片還沒放上來，好了會出現在這裡。';$('learnBox').style.display=st==='完成'?'':'none';
+  const d=st==='完成'&&s.final_url;$('dstage').textContent=d?'完成了':st==='完成'?'剪好了':'還沒完成';$('dlabel').textContent=d?MJ.title:'高畫質影片還沒放上來，好了會出現在這裡。';learnUI(st==='完成');
   {const on=st==='完成';$('doneBox').style.display=on?'':'none';if(on&&V)extOff();$('revWait').style.display=on||V?'none':''}
-  if(d&&$('dact').dataset.u!==s.final_url){$('dact').dataset.u=s.final_url;$('dact').innerHTML=`<video src="${E(s.final_url)}" controls playsinline style="max-width:100%;max-height:60vh"></video><a class="btnlike big main" href="${E(s.final_url)}" download="${E(MJ.title)}.mp4" target="_blank" rel="noopener">⬇️ 存影片</a>`;if(passed())ddTab('rev')}
+  if(d&&$('dact').dataset.u!==s.final_url){$('dact').dataset.u=s.final_url;$('dact').innerHTML=`<video src="${E(s.final_url)}" controls playsinline style="max-width:100%;max-height:60vh"></video><a class="btnlike big main" href="${E(s.final_url)}" download="${E(MJ.title)}.mp4" target="_blank" rel="noopener">⬇️ 存影片</a>`;if(passed()&&!MJ.back)ddTab('rev')}
   drawTodo(s);if(!d){$('dact').innerHTML='';delete $('dact').dataset.u}
   /* 輪到用戶了：響一聲、分頁亮紅點、跳通知。同一件事只叫一次 */
   const r=q?['a'+k,['開剪前確認','腳本','樣張','配音','素材'].includes(q.type)?(q.type==='開剪前確認'?'要看的都':CPN[q.type])+'做好了，看一次就好':'等你看：'+((q.form&&q.form.title)||q.title||CPN[q.type]||'有東西要你決定')]:st==='等你審片'&&!old?['v'+(MJ.shown||''),'剪好了，等你審片']:st==='完成'&&(s.habits_todo||s.report_todo)&&$('todoBox').style.display!=='none'?['t'+TD,'學到的整理好了，看一下要不要記']:st==='完成'?['d'+(s.final_url||''),'高畫質影片好了']:stop?['e'+(s.error||s.label),'先停下來了，看一下']:call&&!cut?['c'+(idle?'idle':s.label),ASKC]:null;
@@ -2707,7 +2709,7 @@ function drawMine(){hList('hHab','habits','還沒有。剪完第一支片、輸�
     if(!onRoom){GONE.push({'類別':HK[k],'名稱':n,...(o.kind?{kind:o.kind}:{})});DB.set('gone',GONE)}drawMine();flash('刪掉了，下一支片就不會照著做')});
   $('rp').value=(HB||{}).prompt||DD_DATA.review}
 $('hAdd').onclick=async()=>{const t=$('hNew').value.trim(),k=$('hKind').value;if(!t){flash('先寫一條');return $('hNew').focus()}if(await habitSend({'動作':'新增','類別':k,'名稱':t})){$('hNew').value='';$('hMsg').textContent='✅ 送出了，Muse 存好就會出現在上面'}};
-$('rpCopy').onclick=async()=>{if(await copyText($('rp').value))$('rpMsg').textContent='已複製，貼到那支片的 Muse 對話就好';else{$('rp').focus();$('rp').select();$('rpMsg').textContent='長按全選再複製'}};
+$('rpCopy').onclick=async()=>{if(await copyText($('rp').value))$('rpMsg').textContent='已複製。貼給 Muse，最前面加一句是哪一支片';else{$('rp').focus();$('rp').select();$('rpMsg').textContent='長按全選再複製'}};
 $('goMine').onclick=()=>ddTab('mine');
 $('bLearn').onclick=async()=>{$('bLearn').disabled=true;$('learnMsg').textContent='送出中…';const ok=await habitSend({'動作':'整理這支','做法':DD_DATA.review});$('bLearn').disabled=false;$('learnMsg').textContent=ok?'✅ 送出了，Muse 會先列清單，在這一頁給你看，你說好才存':'沒送出去，再按一次'};
 /* Muse 給的清單：候選精華、段落、學來的風格、範本、聲音、數位分身。收到就放進點選頁 */
@@ -2746,7 +2748,7 @@ function loadDraft(){const d=DB.get('draft',null);if(!d)return false;Object.assi
   const S0={...S};let old=false;try{old=loadDraft()}catch(e){DB.set('draft',null);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,S0);INFO=roomInfo()}
   if(!old){applyPrev();buildAll()}else{if(!$('styleName').value)$('styleName').value=nextStyleName();renderStyles()}
   drawKey();drawSub();refresh();jobUI();ddFit();const at=whereWas();if(MJ&&MJ.id){backTo(at||{t:'prog'});poll()}
-  else if(typeof window.DD_CALL==='function')call('dd_state',{job_id:''},1).then(async raw=>{let s=normS(raw);meta(s);if(s&&s.job_id&&s.stage&&s.stage!=='完成'&&!MJ){MJ={id:s.job_id,title:s.title||'',ver:(s.video&&s.video.version)||0,step:'剪片單'};if(at&&at.job===MJ.id){MJ.yes=at.yes||null;MJ.sent=at.sent||null;MJ.vm=at.vm||undefined}await vmLoad();ST=normS(raw);if(ST.video)MJ.ver=ST.video.version||0;backTo(at||{t:'prog'});jobUI();poll()}}).catch(()=>{})})();
+  else if(typeof window.DD_CALL==='function')call('dd_state',{job_id:''},1).then(async raw=>{let s=normS(raw);meta(s);if(s&&s.job_id&&s.stage&&!MJ){const fin=s.stage==='完成';MJ={id:s.job_id,back:fin,title:s.title||'',ver:(s.video&&s.video.version)||0,step:'剪片單'};if(at&&at.job===MJ.id){MJ.yes=at.yes||null;MJ.sent=at.sent||null;MJ.vm=at.vm||undefined}await vmLoad();ST=normS(raw);if(ST.video)MJ.ver=ST.video.version||0;backTo(at||{t:fin?'pick':'prog'});jobUI();poll()}}).catch(()=>{})})();
 if(window.DDFeedback)DDFeedback.mount({app:'點點剪 Muse 版',into:'#foot',version:()=>DD_DATA.version,step:()=>'分頁：'+document.querySelector('#tabs button.on').textContent.trim(),
   summary:()=>{try{const h=choices(),N={has_footage:'有素材',form:'影片形式',ratio:'比例',rhythm:'節奏',mood:'配樂感覺',tone:'色調',transition:'轉場',title_cards:'字卡',motion_fx:'動畫特效',length:'長度'};return Object.keys(N).filter(x=>h[x]!=null&&h[x]!=='').map(x=>N[x]+'：'+(h[x]===true?'有':h[x]===false?'沒有':h[x])).join('\n')}catch(e){return ''}}});
 </script>
