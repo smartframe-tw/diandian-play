@@ -399,7 +399,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   <div class="card" id="doneBox" style="display:none"><div class="stage" id="dstage"></div><p class="note" id="dlabel" style="margin:0"></p><div id="dact"></div><button type="button" class="big" id="goMine">💛 讓 AI 記住這次改了什麼</button></div>
 </section>
 <section class="pane" id="p-mine">
-  <div class="card left" data-dd-feature="habits_tab"><h2>💛 越用越像你</h2><p class="note" style="margin:0">每支片剪完、過案後，AI 會把你改過、抱怨過的地方整理成習慣存起來，下次剪片自動照做。學錯的、不想要的，按「刪掉」就好。</p></div>
+  <div class="card left" data-dd-feature="habits_tab"><h2>💛 越用越像你</h2><p class="note" style="margin:0">每支片輸出成片後，AI 會把你改過、抱怨過的地方整理成習慣存起來，下次剪片自動照做。學錯的、不想要的，按「刪掉」就好。</p></div>
   <div class="card left" id="learnBox" data-dd-feature="prog_done_review_prompt" style="display:none"><h2>最後一步：越用越像你</h2><p class="note" style="margin:0 0 6px">讓 Muse 把這支片的修改和你的喜好整理成習慣，下一支就照著做。它會先列清單給你看，你說好才存。</p>
     <button type="button" class="big main" id="bLearn">💛 幫我整理這支</button><p class="note" id="learnMsg" style="margin:8px 0 0"></p></div>
   <div class="card left" id="todoBox" style="display:none"></div>
@@ -2349,13 +2349,34 @@ function tidyS(o){o.pct=o.stage==='修改中'&&o.pct!=null?num(o.pct):Math.max(n
   if(o.ask!=null)o.ask=tidyAsk(o.ask);
   if(/^(等你回答|等你審|等你確認|等待確認)$/.test(o.stage)&&!normAsk(o.ask)){const L=loose({...o,...(o.ask&&typeof o.ask==='object'&&!Array.isArray(o.ask)?o.ask:{})});o.stage='等你回答';if(L.length)o.ask=tidyAsk({id:'開剪前確認',kind:'開剪前確認',title:'開剪前看一次，按一次就好',items:L})}
   if(o.ask&&o.ask.items)o.ask.items=o.ask.items.map(it=>it.text?{...it,text:textOf(it.text)}:it);return o}
+/* 改好的新版可能放在別的欄位（files、versions…），video_url 還停在舊版：自己挑最新那一支，看過的舊版不當成新的給他審（老闆 12-26） */
+const vk=u=>String(u||'').split('?')[0],vnum=t=>{const m=String(t||'').match(/(?:^|[_\-\s.(（])v(\d{1,3})(?=$|[_\-\s.)）])/i);return m?+m[1]:0},
+  VKEY=/^(video|film|output|result|成片|影片|新版|v\d+)([_.]url)?$/i,VBAD=/preview|預覽|sample|final|高畫質|^ask|poster|shot|截圖|素材|source|raw/i;
+function vidList(s){const L=[],walk=(x,key,d)=>{if(x==null||d>4)return;
+    if(typeof x==='string'){if(isUrl(x)&&VKEY.test(key)&&(!EXT(x)||mediaKind(x)==='video'))L.push({u:x,n:vnum(key)||vnum(x),at:0});return}
+    if(Array.isArray(x))return x.forEach(y=>walk(y,key,d+1));if(typeof x!=='object')return;
+    const u=[x.url,x.src,x.href].find(y=>typeof y==='string'&&isUrl(y));
+    if(!u)return Object.entries(x).forEach(([k,y])=>{if(!VBAD.test(k))walk(y,k,d+1)});
+    const k=String(x.key||key),b=String(x.path||x.name||x.title||'').split(/[\\/]/).pop();if(VBAD.test(k)||VBAD.test(b))return;
+    const n=parseInt(String(x.version??'').replace(/^v/i,''))||vnum(b)||vnum(x.name)||vnum(k)||vnum(u),vid=/^video\//.test(x.type||'')||[b,x.name,u].some(y=>y&&mediaKind(y)==='video');
+    if(vid?(n||VKEY.test(k)):VKEY.test(k)&&!EXT(b)&&!EXT(u)){const t=x.created_at||x.updated_at||x.at||x.time||0;L.push({u,n,at:+t||Date.parse(t)||0})}};
+  for(const k of ['files','media','downloads','versions','videos','film','output','result'])walk(s[k],k,0);return L}
+function pickVideo(s,v){const M=(MJ&&MJ.vm)||{known:[],done:[]},main=[...new Set([v.url,s.video_url,s['video.url']].filter(u=>typeof u==='string'&&u))],ex=vidList(s).map((x,i)=>({...x,i})).sort((a,b)=>a.at-b.at||a.i-b.i);
+  const all=[];for(const x of [...ex,...main.slice().reverse().map(u=>({u,n:vnum(u)}))]){const o=all.find(y=>vk(y.u)===vk(x.u));if(o)o.n=o.n||x.n;else all.push({...x})}
+  if(!all.length)return null;const isMain=x=>main.some(u=>vk(u)===vk(x.u)),order=[...M.known];
+  for(const x of [...all.filter(x=>!isMain(x)),...main.slice().reverse().map(u=>({u}))])if(!order.includes(vk(x.u)))order.push(vk(x.u));if(MJ&&MJ.vm)MJ.vm.known=order.slice(-60);
+  const last=Math.max(0,...M.done.map(d=>d.v||0)),seen=x=>M.done.some(d=>d.k===vk(x.u)&&!(d.q!==x.u&&isMain(x)&&v.version>d.v)),fresh=all.filter(x=>!seen(x));
+  const best=fresh.length?fresh.reduce((a,b)=>(a.n&&b.n&&a.n!==b.n?b.n>a.n:order.indexOf(vk(b.u))>order.indexOf(vk(a.u)))?b:a):all.find(x=>vk(x.u)===vk(main[0]||all[all.length-1].u)),first=main[0]&&vk(best.u)===vk(main[0]);
+  return{u:best.u,fresh:fresh.length>0,seen:M.done.length>0,n:best.n||(first&&v.version>last?v.version:last?last+(fresh.length?1:0):v.version),r:first&&!(fresh.length&&M.done.some(d=>d.r&&d.r===vk(v.review_url)))?v.review_url:undefined}}
 /* Muse 或後端寫法稍微不同也要認得：剪好了就一定跳到影片審查 */
 function normS(s){if(!s||typeof s!=='object')return s||{};const v=typeof s.video==='string'?{url:s.video}:{...(s.video||{})};
   v.url=v.url||s.video_url||s['video.url']||'';v.version=+(v.version||s.video_version||s['video.version']||s.version||0)||undefined;v.review_url=v.review_url||s.review_url||s['video.review_url']||undefined;
-  const o={...s,video:v.url?v:null,final_url:s.final_url||s.final||''};let st=word(s.stage);
+  const p=pickVideo(s,v);if(p){v.url=p.u;v.version=p.n;v.review_url=p.r}
+  const o={...s,video:v.url?v:null,final_url:s.final_url||s.final||''};let st=word(s.stage);const pct=Math.max(num(s.pct),num(s.percent),num(s.progress));
+  if(p&&p.fresh&&p.seen&&!o.final_url&&!passed()&&WORK.includes(st)&&(pct>=100||/等你審|剪好了|改好了/.test([s.status,s.label,s.message].map(word).join(' '))))st='等你審片';   // 新版放好了，階段卻忘了改
   if(v.url&&!o.final_url&&(/審/.test(st)&&!/審查中的/.test(st)||/^(完成|剪好|做好|好了|done|review|ready)/i.test(st)||st==='剪片中'&&+s.pct>=100))st='等你審片';
-  o.stage=st;return tidyS(o)}
-async function poll(){clearTimeout(POLL);if(!MJ||!MJ.id)return;let wait=4000;
+  if(st==='等你審片'&&p&&!p.fresh)o.stale=true;o.stage=st;return tidyS(o)}
+async function poll(){clearTimeout(POLL);if(!MJ||!MJ.id)return;let wait=4000;if(!MJ.vm)await vmLoad();if(!MJ||!MJ.id)return;
   if(!BUSY&&(!document.hidden||DB.get('bell',false))){try{const s=await call('dd_state',{job_id:MJ.id},1);MISS=0;if(!BUSY){ST=normS(s);jobUI()}if(['完成','錯誤'].includes(s.stage)&&!BUSY&&ST.stage!=='等你審片')wait=15000}catch(e){if(++MISS>=5&&!BUSY)jobUI()}}
   POLL=setTimeout(poll,wait)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
@@ -2383,17 +2404,19 @@ const askKey=q=>JSON.stringify([q.id,q.type,q.title,q.text,(q.items||[]).map(i=>
 const askSame=q=>JSON.stringify((q.items||[]).filter(i=>i.text).map(i=>i.text.replace(/\s/g,'')).filter(t=>t.length>20))+(q.items||[]).length;   /* 腳本一樣、樣數一樣，就是同一份 */
 const CPN={'開剪前確認':'開剪前確認','花費':'會花錢的地方','資料來源':'資料來源','腳本':'腳本','樣張':'樣張','問題':'有件事要你決定','說明':'審片前的提醒','學習清單':'這次學到的','回報':'要不要回報','素材':'網路素材','配音':'配音試聽','挑素材':'挑素材','Log':'灰灰的素材要不要還原'};
 function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellBtn();
-  if(!MJ){phases(0);$('phases2').innerHTML='';$('ptitle').textContent='';$('stage').textContent='還沒開始剪';$('plabel').textContent='到「點選」選好，按「送出給 AI」，進度就會出現在這裡：階段、百分比、中途審查、樣張、配音試聽都在這一頁。';$('pact').innerHTML='';$('pask').innerHTML='';ASKK='';$('pbar').style.display=$('pacts').style.display='none';$('pcard').className='card';$('p-prog').classList.remove('wide');$('dstage').textContent='還沒完成';$('dlabel').textContent='影片審查按「過案」，高畫質影片會放在這裡。';$('dact').innerHTML='';$('doneBox').style.display='none';$('revWait').style.display='';$('learnBox').style.display='none';return}
+  if(!MJ){phases(0);$('phases2').innerHTML='';$('ptitle').textContent='';$('stage').textContent='還沒開始剪';$('plabel').textContent='到「點選」選好，按「送出給 AI」，進度就會出現在這裡：階段、百分比、中途審查、樣張、配音試聽都在這一頁。';$('pact').innerHTML='';$('pask').innerHTML='';ASKK='';$('pbar').style.display=$('pacts').style.display='none';$('pcard').className='card';$('p-prog').classList.remove('wide');$('dstage').textContent='還沒完成';$('dlabel').textContent='影片審查按「✓ 沒問題，輸出成片」，高畫質影片會放在這裡。';$('dact').innerHTML='';$('doneBox').style.display='none';$('revWait').style.display='';$('learnBox').style.display='none';return}
   let st=s.stage||'等待';if(st==='等你審')st='等你回答';if(s.chat&&!s.ask)st=ASKC;let q=normAsk(s.ask);const bare=!!s.ask&&!q;const k=q?askKey(q):'';let waited=0,fresh=!q&&MJ.sent&&MJ.sent.say&&s.label===MJ.sent.was&&WORK.includes(st)&&Date.now()-MJ.sent.at<600000;
   if(q&&MJ.sent&&MJ.sent.key===k){waited=Date.now()-MJ.sent.at;q=null;st='剪片中'}   // 剛剛按過了，Muse 還沒收
   if(q&&q.type==='開剪前確認'&&MJ.yes&&MJ.yes.job===MJ.id&&(MJ.yes.k===askSame(q)||!(q.items||[]).some(i=>i.text))&&MJ.yes.n<3&&!waited){MJ.yes.n++;MJ.sent={key:k,at:Date.now(),say:'你剛剛已經說可以了，叫它直接剪',was:s.label};saveMJ();
     rpc('dd_submit',{job_id:MJ.id,kind:'回答',title:MJ.title,version:MJ.ver||0,data_json:JSON.stringify({...MJ.yes.data,'備註':'同一份他已經按過「可以」，不要再問，直接剪到成片'})}).catch(()=>{MJ.sent=null;MJ.yes.n=9;saveMJ()});waited=1;q=null;st='剪片中'}
+  let old=st==='等你審片'&&s.stale&&!(MJ.peek&&s.video&&MJ.peek===vk(s.video.url));if(old&&(passed()||MJ.sent&&Date.now()-MJ.sent.at<90000)){old=false;st='修改中'}   // 剛送出，後端還沒換
+  if(passed()&&['修改中','修正中','剪片中'].includes(st)){st='輸出高畫質';if(/意見|修改|照.{0,6}改/.test(s.label||''))s.label='收到，沒有要改的！正在輸出高畫質成片'}   // 後端寫成「修改中」也照實講
   const none=!q&&!waited&&st==='等你回答'&&!(MJ.sent&&Date.now()-MJ.sent.at<90000);if(!q&&st==='等你回答')st='剪片中';
   const idle=ST?idleMin(s,st,q):0,cut=MISS>=5,stop=st==='錯誤'||st==='暫停',call=!none&&(st===ASKC||idle>0||cut||waited>90000);
   phases(STEP[st]??1);$('ptitle').textContent=MJ.title;
   const ph=s.phases||[],pi=ph.indexOf(s.phase);$('phases2').innerHTML=ph.length?ph.map((p,i)=>`<span class="ph ${i<pi||st==='完成'?'ok':i===pi?'on':''}">${i<pi||st==='完成'?'✓ ':''}第 ${i+1} 段：${E(p)}</span>`).join(''):'';
-  $('stage').textContent=none?'Muse 還沒把要你看的東西放上來':cut?'連不到 Muse':call?ASKC:q?'等你看：'+(q.title||CPN[q.type]||'先給你看'):stop?'先停在這':st==='等待'?'送出了，等 Muse 開工':st;
-  $('plabel').textContent=none?'它說要給你看，可是這裡沒有內容。沒看到東西不用確認，按下面叫它放上來。':cut?'上面的進度不會再更新，會自己一直試。網路沒問題的話，到跟 Muse 的對話看一下它還在不在。'
+  $('stage').textContent=old?'新版還沒放上來':none?'Muse 還沒把要你看的東西放上來':cut?'連不到 Muse':call?ASKC:q?'等你看：'+(q.title||CPN[q.type]||'先給你看'):stop?'先停在這':st==='等待'?'送出了，等 Muse 開工':st;
+  $('plabel').textContent=old?'它說改好了，可是放在這裡的還是你審過的那一版。按下面叫它把新版放上來，不用重剪。':none?'它說要給你看，可是這裡沒有內容。沒看到東西不用確認，按下面叫它放上來。':cut?'上面的進度不會再更新，會自己一直試。網路沒問題的話，到跟 Muse 的對話看一下它還在不在。'
     :waited>90000?'你按的有存起來，但 Muse 還沒有來收。按下面「請 Muse 接著做」，剛剛審過的不用再按一次。'
     :waited||fresh?MJ.sent.say+'，好了會再叫你。'
     :bare&&!cut?'Muse 還在準備要給你看的東西，做好會叫你。':s.chat&&st===ASKC?s.chat:idle?`Muse 已經 ${idle} 分鐘沒有動靜。最常見是它在對話裡等你按「允許」或回答，或今天的用量用完了；也可能只是在算比較久的東西。`
@@ -2401,12 +2424,12 @@ function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellB
   $('pcard').className='card'+(stop||call?' err':st==='完成'?' done':'');
   const run=WORK.includes(st)&&!call;$('pbar').style.display=run?'':'none';PTO=Math.max(0,Math.min(100,+s.pct||0));if(PCT>PTO+10||PCT<PTO-40)PCT=PTO;tick();drawActs(s,run);
   drawAsk(q,k);
-  const key=[none,st,stop,call,idle>0,cut,waited>90000,JSON.stringify(s.did||[]),!!q].join('|');
+  const key=[none,old,st,stop,call,idle>0,cut,waited>90000,JSON.stringify(s.did||[]),!!q].join('|');
   if(key!==SHOWN){SHOWN=key;
     $('pact').innerHTML=(stop?`<div class="srcb bad" data-dd-feature="prog_error_state">背景剪片停下來了，照上面的說明接著做就好。做到一半的都還在，按下面會從停下來的地方接著做。</div>`:'')
       +(call&&!cut?`<div class="srcb wrn" data-dd-feature="progress_chat_mode">到你跟 Muse 的對話看一下。它繼續做，這一頁就會接著動；沒有在等你的話，按下面叫它接著做。</div>`:'')
       +((s.did||[]).length&&!q?`<ul class="did">${s.did.map(d=>`<li>${d.ok===false?'△':'✓'} ${E(d.text)}</li>`).join('')}</ul>`:'')
-      +(st==='等你審片'?'<div data-dd-feature="prog_open_review"><button class="main big" id="goRev">👀 打開點點審</button><p class="note">剪好了會自動跳過去。看影片、標意見，按「送出」後會回到這裡；沒標任何修改就是過案。</p></div>':'')
+      +(old?'<button class="main big" id="newv" data-dd-feature="review_stale">請 Muse 把新版放上來</button><button class="big" id="oldv">還是要看這一支</button>':'')+(st==='等你審片'&&!old?'<div data-dd-feature="prog_open_review"><button class="main big" id="goRev">👀 打開點點審</button><p class="note">剪好了會自動跳過去。有要改的就寫下來再送出；沒有就按「✓ 沒問題，輸出成片」。</p></div>':'')
       +(stop?`<button class="main big" id="retry">${st==='暫停'?'接著做':'再試一次'}</button>`:call&&!cut?'<button class="main big" id="retry">請 Muse 接著做</button>':'')
       +(none?'<button class="main big" id="putup">請 Muse 把內容放上來</button>':'')
       +(waited>90000?'<button class="big" id="reask">再看一次剛剛那份</button>':'')
@@ -2414,17 +2437,19 @@ function jobUI(){if(BUSY||HOLD)return;const s=ST||{};meta(ST);drawPhone(s);bellB
       +(q?'':run||st==='等待'?'<p class="note">可以先去做別的事，要你看的東西會出現在這一頁。</p>':'')+'<button class="big" id="mnew">＋ 再剪一支</button>';
     if($('goRev'))$('goRev').onclick=()=>ddTab('rev');if($('goDone'))$('goDone').onclick=()=>ddTab('rev');if($('reask'))$('reask').onclick=()=>{MJ.sent=null;saveMJ();ASKK='';SHOWN='';jobUI()};
     if($('putup'))$('putup').onclick=()=>deliver({step:'重試',title:MJ.title,ver:MJ.ver},{'種類':'重試','停在':'等你回答，但房間裡沒有內容','說明':'用戶什麼都沒看到，這不算確認。把腳本、預覽片、片名標題、字卡、動畫特效、配音放進 ask.items 再給他看一次，不要往下剪'});
+    if($('newv'))$('newv').onclick=()=>deliver({step:'重試',title:MJ.title,ver:MJ.ver},{'種類':'重試','停在':'等你審片，但放在房間的還是用戶審過的舊版','說明':'不要重剪。把最新一版用 dd_report 的 files 放到 video_url（審片資料放 review_url），video_version 加 1，stage 寫「等你審片」。放完用 dd_state 查，video_url 要是新版的網址'});
+    if($('oldv'))$('oldv').onclick=()=>{MJ.peek=vk(s.video.url);MJ.shown='';saveMJ();SHOWN='';jobUI()};
     if($('retry'))$('retry').onclick=async()=>{if(idle&&!await ask('叫 Muse 接著做？如果它其實還在算，可能會重做一小段。',{ok:'接著做'}))return;deliver({step:'重試',title:MJ.title,ver:MJ.ver},{'種類':'重試','停在':s.label||''})};
     $('mnew').onclick=async()=>{if(!await ask('開始剪新的一支？這支剪好的影片還在你的 Muse 裡，可以跟它要。',{ok:'剪新的一支'}))return;stopFlash();DB.set('job',null);DB.set('draft',null);try{localStorage.removeItem('ddDict');localStorage.removeItem('ddImg')}catch(e){}NODRAFT=true;if(window.DD_STRICT){MJ=null;ST=null;extOff();jobUI();ddTab('pick')}else location.reload()}}
   if(s.lists)takeLists(s.lists);
-  if(st==='等你審片'&&s.video&&s.video.url){const v=s.video.version?s.video.version+'|'+s.video.url.split('?')[0]:s.video.url;
+  if(st==='等你審片'&&!old&&s.video&&s.video.url){const v=s.video.version?s.video.version+'|'+s.video.url.split('?')[0]:s.video.url;
     if(MJ.shown!==v||!V){const same=MJ.shown===v;MJ.shown=v;MJ.ver=s.video.version||(MJ.ver||0)+(same?0:1);saveMJ();extOpen(s.video.url)}}
   const d=st==='完成'&&s.final_url;$('dstage').textContent=d?'完成了':st==='完成'?'剪好了':'還沒完成';$('dlabel').textContent=d?MJ.title:'高畫質影片還沒放上來，好了會出現在這裡。';$('learnBox').style.display=st==='完成'?'':'none';
   {const on=st==='完成';$('doneBox').style.display=on?'':'none';if(on&&V)extOff();$('revWait').style.display=on||V?'none':''}
-  if(d&&$('dact').dataset.u!==s.final_url){$('dact').dataset.u=s.final_url;$('dact').innerHTML=`<video src="${E(s.final_url)}" controls playsinline style="max-width:100%;max-height:60vh"></video><a class="btnlike big main" href="${E(s.final_url)}" download="${E(MJ.title)}.mp4" target="_blank" rel="noopener">⬇️ 存影片</a>`;if(MJ.step==='過案')ddTab('rev')}
+  if(d&&$('dact').dataset.u!==s.final_url){$('dact').dataset.u=s.final_url;$('dact').innerHTML=`<video src="${E(s.final_url)}" controls playsinline style="max-width:100%;max-height:60vh"></video><a class="btnlike big main" href="${E(s.final_url)}" download="${E(MJ.title)}.mp4" target="_blank" rel="noopener">⬇️ 存影片</a>`;if(passed())ddTab('rev')}
   drawTodo(s);if(!d){$('dact').innerHTML='';delete $('dact').dataset.u}
   /* 輪到用戶了：響一聲、分頁亮紅點、跳通知。同一件事只叫一次 */
-  const r=q?['a'+k,['開剪前確認','腳本','樣張','配音','素材'].includes(q.type)?(q.type==='開剪前確認'?'要看的都':CPN[q.type])+'做好了，看一次就好':'等你看：'+((q.form&&q.form.title)||q.title||CPN[q.type]||'有東西要你決定')]:st==='等你審片'?['v'+(MJ.shown||''),'剪好了，等你審片']:st==='完成'&&(s.habits_todo||s.report_todo)&&$('todoBox').style.display!=='none'?['t'+TD,'學到的整理好了，看一下要不要記']:st==='完成'?['d'+(s.final_url||''),'高畫質影片好了']:stop?['e'+(s.error||s.label),'先停下來了，看一下']:call&&!cut?['c'+(idle?'idle':s.label),ASKC]:null;
+  const r=q?['a'+k,['開剪前確認','腳本','樣張','配音','素材'].includes(q.type)?(q.type==='開剪前確認'?'要看的都':CPN[q.type])+'做好了，看一次就好':'等你看：'+((q.form&&q.form.title)||q.title||CPN[q.type]||'有東西要你決定')]:st==='等你審片'&&!old?['v'+(MJ.shown||''),'剪好了，等你審片']:st==='完成'&&(s.habits_todo||s.report_todo)&&$('todoBox').style.display!=='none'?['t'+TD,'學到的整理好了，看一下要不要記']:st==='完成'?['d'+(s.final_url||''),'高畫質影片好了']:stop?['e'+(s.error||s.label),'先停下來了，看一下']:call&&!cut?['c'+(idle?'idle':s.label),ASKC]:null;
   if(!r)stopFlash();else if(MJ.rang!==r[0]){MJ.rang=r[0];saveMJ();alertMe(r[1])}}
 function tick(){if(!MJ||$('pbar').style.display==='none')return;if(PCT<PTO)PCT=Math.min(PTO,PCT+Math.max(1,(PTO-PCT)/3));else PCT=Math.min(PTO+6,99,PCT+.15);
   $('pbari').style.width=Math.max(2,PCT)+'%';$('pct').textContent=Math.floor(Math.max(PCT,0))+'%';const at=ST&&ST.started_at?+new Date(ST.started_at):MJ.at;$('elapsed').textContent=at?'已經過 '+Math.max(0,Math.floor((Date.now()-at)/60000))+' 分鐘':''}
@@ -2436,7 +2461,7 @@ setInterval(()=>{if(MJ&&$('p-prog').classList.contains('on')){tick();if(ST&&ST.a
 const WHERE={get(){for(const s of ['sessionStorage','localStorage'])try{const v=window[s].getItem('ddRoom.where');if(v)return JSON.parse(v)}catch(e){}try{return JSON.parse(window.name.replace(/^ddw:/,''))}catch(e){return null}},
   set(v){const t=JSON.stringify(v);for(const s of ['sessionStorage','localStorage'])try{window[s].setItem('ddRoom.where',t)}catch(e){}try{if(!window.name||window.name.startsWith('ddw:'))window.name='ddw:'+t}catch(e){}}};
 let whereOn=false,whereT;const notesNow=()=>Object.fromEntries([...document.querySelectorAll('#pask input[id],#pask textarea[id],#pask select[id]')].filter(e=>e.value&&e.type!=='checkbox').map(e=>[e.id,e.value]));
-function whereSave(){if(!whereOn)return;clearTimeout(whereT);whereT=setTimeout(()=>{const b=document.querySelector('#tabs button.on');WHERE.set({t:b?b.dataset.tab:'pick',y:scrollY,at:Date.now(),k:ASKK,n:ASKK?notesNow():{},...(MJ?{job:MJ.id,yes:MJ.yes,sent:MJ.sent}:{})})},250)}
+function whereSave(){if(!whereOn)return;clearTimeout(whereT);whereT=setTimeout(()=>{const b=document.querySelector('#tabs button.on');WHERE.set({t:b?b.dataset.tab:'pick',y:scrollY,at:Date.now(),k:ASKK,n:ASKK?notesNow():{},...(MJ?{job:MJ.id,yes:MJ.yes,sent:MJ.sent,vm:MJ.vm}:{})})},250)}
 function whereWas(){const w=WHERE.get();return w&&Date.now()-w.at<1800000&&document.querySelector('#tabs [data-tab="'+w.t+'"]')?w:null}
 function backTo(w){if(w.t!=='rev'||V)ddTab(w.t);else ddTab('prog');NOTES0=w;setTimeout(()=>{if(w.y&&w.t===((document.querySelector('#tabs button.on')||{dataset:{}}).dataset.tab))scrollTo(0,w.y);whereOn=true},900)}
 let NOTES0=null;function notesBack(k){const w=NOTES0;if(!w||!w.n||w.k!==k)return;NOTES0=null;Object.entries(w.n).forEach(([i,v])=>{const e=$(i);if(e&&e.value!==v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}});setTimeout(()=>{if(w.y)scrollTo(0,w.y)},600)}
@@ -2673,7 +2698,7 @@ const hbHas=g=>((HB||{})[Object.keys(HK).find(k=>HK[k]===g['類別'])]||[]).some
 async function habitSend(o){const id=jid();if(!id){flash('先送出一支片，Muse 才收得到');return false}
   try{await call('dd_submit',{job_id:id,kind:'整理習慣',title:MJ?MJ.title:'',version:MJ&&MJ.ver||0,data_json:JSON.stringify({'種類':'整理習慣',...o})});return true}catch(e){flash('沒送出去：'+(e.message||e));return false}}
 function hList(id,key,empty){const L=(HB||{})[key]||[],cat=HK[key];$(id).innerHTML=L.length?'<ul class="hl0">'+L.map((x,i)=>{const n=hname(x);if(!n)return '';const g=GONE.some(y=>y['類別']===cat&&y['名稱']===n);return `<li class="${g?'going':''}"><span>${E(n)}${x.note?`<br><small class="note">${E(x.note)}</small>`:''}</span><button type="button" data-k="${key}" data-i="${i}" ${g?'disabled':''}>${g?'刪除中':'✕ 刪掉'}</button></li>`}).join('')+'</ul>':`<p class="note">${empty}</p>`}
-function drawMine(){hList('hHab','habits','還沒有。剪完第一支片、過案後在這一頁按「幫我整理這支」，AI 就會開始記。');hList('hChk','checks','還沒有。');hList('hTool','tools','還沒有。');
+function drawMine(){hList('hHab','habits','還沒有。剪完第一支片、輸出成片後在這一頁按「幫我整理這支」，AI 就會開始記。');hList('hChk','checks','還沒有。');hList('hTool','tools','還沒有。');
   const L=((HB||{}).learned||[]).slice();(INFO.learned||[]).forEach(x=>{if(!L.some(y=>y.kind===x.kind&&y.name===x.name))L.push({...x,url:x.img})});const KN={'片名標題':'片頭片名標題'};
   $('hLrn').innerHTML=L.length?'<div class="lst">'+L.map((x,i)=>{if(!x||!word(x.name))return '';const g=GONE.some(y=>y['名稱']===x.name&&y.kind===x.kind),u=x.url||x.img;return `<figure class="${g?'going':''}">${u?/\.(mp4|webm)/i.test(u.split('?')[0]+(x.preview||''))?`<video src="${E(u)}" muted loop autoplay playsinline></video>`:`<img loading="lazy" src="${E(u)}" alt="" data-gone="1">`:''}<figcaption><b>${E(x.name)}</b><small>${E(KN[x.kind]||x.kind)}${x.summary?'・'+E(x.summary):''}</small><button type="button" data-k="learned" data-i="${i}" style="margin-top:6px;font-size:14px" ${g?'disabled':''}>${g?'刪除中':'✕ 刪掉'}</button></figcaption></figure>`}).join('')+'</div>':'<p class="note">還沒有。在「點選」的「參考影片」貼一支想學的片，剪完就會存在這裡。</p>';
   $('p-mine').querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,x=(k==='learned'?L:HB[k])[+b.dataset.i],n=hname(x);if(!await ask(`刪掉「${n}」？以後剪片就不會照這條做。`,{ok:'刪掉'}))return;
@@ -2697,10 +2722,16 @@ let LISTS='';function takeLists(j){const sig=JSON.stringify(j);if(sig===LISTS||D
 let V=null;
 function extOpen(u){const v=(ST&&ST.video)||{};extOff();V={url:u,pause:()=>ddReview.pause()};$('revWait').style.display='none';phases(2);ddTab('rev');
   ddReview.open({mount:'#revMount',url:u,version:MJ.ver||1,title:MJ.title,job_id:MJ.id,reviewUrl:v.review_url||undefined,theme:document.body.classList.contains('light')?'light':'dark'})}
+/* 審過哪幾支：記在這一頁，也存一份到後端（關掉房間、換手機都還在）。9999＝不是審片版本，只放這份紀錄 */
+const passed=()=>!!(MJ&&(MJ.step==='過案'||MJ.vm&&MJ.vm.pass));   // 用戶按過「沒問題，輸出成片」
+const VM0=()=>({known:[],done:[]});
+function vmDone(kind){const m=MJ.vm=MJ.vm||VM0();m.pass=kind==='過案';if(V)m.done.push({k:vk(V.url),q:V.url,v:MJ.ver||1,r:vk(((ST&&ST.video)||{}).review_url)});MJ.peek='';
+  Promise.resolve(call('dd_review_state',{job_id:MJ.id,version:9999,state_json:JSON.stringify({dd:'vm',...m})},1)).catch(()=>{})}
+async function vmLoad(){if(!MJ||MJ.vm)return;const id=MJ.id;let m=null;try{const r=await call('dd_review_state',{job_id:id,version:9999},1),j=r&&r.state_json?JSON.parse(r.state_json):null;if(j&&j.dd==='vm'&&Array.isArray(j.done)&&Array.isArray(j.known))m={known:j.known,done:j.done,pass:!!j.pass}}catch(e){}if(MJ&&MJ.id===id&&!MJ.vm)MJ.vm=m||VM0()}
 function extOff(){V=null;ddReview.close();$('revWait').style.display=''}
 ddReview.onFile=attUp;ddReview.onTheme=t=>setTheme(t);
-ddReview.onSend=async d=>{const kind=d['過案']?'過案':'意見';await call('dd_submit',{job_id:MJ.id,kind,title:MJ.title,version:MJ.ver||0,data_json:JSON.stringify(d)});
-  MJ={...MJ,step:kind,sent:{key:'',at:Date.now(),was:ST&&ST.label,say:kind==='過案'?'過案了！正在輸出高畫質':'收到！AI 照你的意見修改中'},sigAt:Date.now()};saveMJ();ST={...ST,stage:'修改中',video:null,error:'',did:[]};
+ddReview.onSend=async d=>{const kind=d['過案']?'過案':'意見';await call('dd_submit',{job_id:MJ.id,kind,title:MJ.title,version:MJ.ver||0,data_json:JSON.stringify(d)});vmDone(kind);
+  MJ={...MJ,step:kind,sent:{key:'',at:Date.now(),was:ST&&ST.label,say:kind==='過案'?'收到，沒有要改的！正在輸出高畫質成片':'收到！AI 照你的意見修改中'},sigAt:Date.now()};saveMJ();whereSave();ST={...ST,stage:'修改中',video:null,error:'',did:[]};
   setTimeout(()=>{extOff();SHOWN='';ddTab('prog');jobUI();poll()},700);return true};
 /* ---------- 選到一半的都記著：手機切去傳素材再回來，不會不見 ---------- */
 let NODRAFT=false,draftT;const DIN=()=>[...document.querySelectorAll('#wrap input[id],#wrap textarea[id],#remember,#styleName')].filter(e=>e.type!=='file'&&!['paidOk'].includes(e.id));
@@ -2715,7 +2746,7 @@ function loadDraft(){const d=DB.get('draft',null);if(!d)return false;Object.assi
   const S0={...S};let old=false;try{old=loadDraft()}catch(e){DB.set('draft',null);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,S0);INFO=roomInfo()}
   if(!old){applyPrev();buildAll()}else{if(!$('styleName').value)$('styleName').value=nextStyleName();renderStyles()}
   drawKey();drawSub();refresh();jobUI();ddFit();const at=whereWas();if(MJ&&MJ.id){backTo(at||{t:'prog'});poll()}
-  else if(typeof window.DD_CALL==='function')call('dd_state',{job_id:''},1).then(s=>{s=normS(s);meta(s);if(s&&s.job_id&&s.stage&&s.stage!=='完成'&&!MJ){MJ={id:s.job_id,title:s.title||'',ver:(s.video&&s.video.version)||0,step:'剪片單'};if(at&&at.job===MJ.id){MJ.yes=at.yes||null;MJ.sent=at.sent||null}ST=normS(s);backTo(at||{t:'prog'});jobUI();poll()}}).catch(()=>{})})();
+  else if(typeof window.DD_CALL==='function')call('dd_state',{job_id:''},1).then(async raw=>{let s=normS(raw);meta(s);if(s&&s.job_id&&s.stage&&s.stage!=='完成'&&!MJ){MJ={id:s.job_id,title:s.title||'',ver:(s.video&&s.video.version)||0,step:'剪片單'};if(at&&at.job===MJ.id){MJ.yes=at.yes||null;MJ.sent=at.sent||null;MJ.vm=at.vm||undefined}await vmLoad();ST=normS(raw);if(ST.video)MJ.ver=ST.video.version||0;backTo(at||{t:'prog'});jobUI();poll()}}).catch(()=>{})})();
 if(window.DDFeedback)DDFeedback.mount({app:'點點剪 Muse 版',into:'#foot',version:()=>DD_DATA.version,step:()=>'分頁：'+document.querySelector('#tabs button.on').textContent.trim(),
   summary:()=>{try{const h=choices(),N={has_footage:'有素材',form:'影片形式',ratio:'比例',rhythm:'節奏',mood:'配樂感覺',tone:'色調',transition:'轉場',title_cards:'字卡',motion_fx:'動畫特效',length:'長度'};return Object.keys(N).filter(x=>h[x]!=null&&h[x]!=='').map(x=>N[x]+'：'+(h[x]===true?'有':h[x]===false?'沒有':h[x])).join('\n')}catch(e){return ''}}});
 </script>

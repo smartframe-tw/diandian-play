@@ -159,6 +159,7 @@ body.resizing iframe,body.resizing video{pointer-events:none}
 #ctime{font-family:Consolas,monospace;color:var(--acc)}
 #bmic.on{background:#c0392b;border-color:#ff6b5b;animation:micp 1.2s infinite}
 @keyframes micp{50%{box-shadow:0 0 0 6px rgba(255,80,60,.25)}}
+#bok.gone,#bsend.gone{display:none!important}
 #ctext.live{border-color:#ff6b5b}
 #selchip{font-size:12px;background:var(--chip);border:1px solid var(--chipbd);border-radius:10px;padding:1px 8px;display:none;cursor:pointer}
 #list,#sublist{flex:1;overflow:auto;padding:8px}
@@ -280,7 +281,7 @@ body.lite #locknote{display:inline}
   #top{flex-wrap:wrap;row-gap:6px}
   #top h1{display:block}
   #top .brk2{display:block;flex-basis:100%;height:0}
-  #top #bxsend,#top #bsend{flex:1 1 auto}
+  #top #bxsend,#top #bsend,#top #bok{flex:1 1 auto}
   #logo{width:34px;height:34px}
   #fname{font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #top button,#top select{white-space:nowrap;padding:6px 9px;font-size:15px;flex:none}
@@ -380,7 +381,8 @@ body.emb #logo,body.emb #appname{display:none!important}
     <button id="bclose" style="display:none" title="存檔並關掉這支，下次再挑同一支會接著審">關掉這支</button>
     <select id="xsoft" title="剪接檔要給哪個剪接軟體用"><option>剪映</option><option>Premiere</option><option>達文西</option><option>Final Cut Pro</option></select>
     <button id="bxsend" data-dd-feature="rev_send_xedit" title="送出，並請 AI 改完後做一份剪接軟體的專案檔，讓你自己細修"><span class="desk">送出＋做剪接檔</span><span class="mob">＋剪接檔</span></button>
-    <button id="bsend" data-dd-feature="rev_send" class="main" title="存檔並結束，AI 會自己接著改">送出給 AI</button>
+    <button id="bok" data-dd-feature="rev_ok" class="main" title="沒有要改的，直接輸出高畫質成片">✓ 沒問題，輸出成片</button>
+    <button id="bsend" data-dd-feature="rev_send" class="main" title="把你標的修改交給 AI，改好再給你看">送出修改</button>
   </div>
 
   <div id="stage">
@@ -645,7 +647,7 @@ async function init(){
   if(INFO.other)otherUI();
   if(INFO.subStyle)SS=INFO.subStyle;
   if(INFO.lite){document.body.classList.add('lite');AI='AI';
-    $('appname').textContent='點點審';$('bsend').textContent='送出給 AI';
+    $('appname').textContent='點點審';
     $('bsend').title='存檔並結束，AI 會自己接著改';$('bcopy').title='存檔，並把修改清單複製起來，可以直接貼給 AI'}
   $('fname').textContent=INFO.name; document.title='點點審｜'+INFO.name;
   S.subs=INFO.cues.map((c,i)=>({start:c.start,end:c.end,text:c.text.replace(/\n/g,' '),src:[i],marks:[]}));
@@ -729,7 +731,7 @@ $('bdraw').onclick=()=>{if(!drawOn){v.pause();sizeDraw()}setDraw(!drawOn)};
 $('bclr').onclick=()=>{strokes=[];redraw();setDraw(drawOn)};
 function paint(ctx,w,h,lw){ctx.strokeStyle='#ff2d2d';ctx.lineWidth=lw;ctx.lineCap='round';ctx.lineJoin='round';
   for(const s of strokes){ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0]*w,p[1]*h):ctx.moveTo(p[0]*w,p[1]*h));ctx.stroke()}}
-function redraw(){dx.clearRect(0,0,dc.width,dc.height);paint(dx,dc.width,dc.height,4)}
+function redraw(){sendUI();dx.clearRect(0,0,dc.width,dc.height);paint(dx,dc.width,dc.height,4)}
 function pt(e){const r=dc.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
 dc.onpointerdown=e=>{if(!drawOn)return;drawing=true;dc.setPointerCapture(e.pointerId);strokes.push([pt(e)]);redraw()};
 dc.onpointermove=e=>{if(!drawing)return;strokes[strokes.length-1].push(pt(e));redraw()};
@@ -746,7 +748,7 @@ function sheetPic(t,st){const H=INFO.thumbs;if(!H||!SHEET||!SHEET.naturalWidth)r
   c.width=Math.round(H.w*k);c.height=Math.round(H.h*k);const x=c.getContext('2d');x.drawImage(SHEET,i%H.cols*H.w,Math.floor(i/H.cols)*H.h,H.w,H.h,0,0,c.width,c.height);
   if(st&&st.length){const old=strokes;strokes=st;paint(x,c.width,c.height,4);strokes=old}
   try{return c.toDataURL('image/jpeg',.7)}catch(e){return null}}
-$('ctext').addEventListener('input',()=>{if(!v.paused)v.pause()});
+$('ctext').addEventListener('input',()=>{sendUI();if(!v.paused)v.pause()});
 $('ctext').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();addComment()}});
 $('badd').onclick=addComment;
 let mic=null, micOn=false, micBase='', DICT=null, micWant=false, micSeen=null;
@@ -855,7 +857,7 @@ function renderList(){
     }
     L.appendChild(d);
   }
-  renderMarks();paraMark();
+  renderMarks();paraMark();sendUI();
 }
 const wc=$('wave'), wx=wc.getContext('2d');
 function drawWave(){
@@ -1284,7 +1286,11 @@ function openCheck(quietly){if(SUBMODE!=='para'||!$('ps').classList.contains('ac
 $('bchk').onclick=()=>openCheck();
 let saveT=null;
 function stateObj(){return{comments:S.comments,cuts:S.cuts,subs:S.subs,style:S.style,nOrig:INFO.cues.length}}
-function changed(){clearTimeout(saveT);saveT=setTimeout(()=>DDR.tell('rev-state',{state:stateObj()}),800)}
+/* 沒意見和有意見分成兩顆（老闆 12-26：「沒標就送出＝過關」只有我們自己知道，用戶不知道） */
+function nEdits(){const st=S.style;return S.comments.length+S.cuts.length+S.subs.filter(c=>isChg(c)||c.marks.length).length+(st.pos!=null||st.size!=null||st.font?1:0)}
+function sendUI(){const n=nEdits(),w=!n&&!!($('ctext').value.trim()||strokes.length);$('bok').classList.toggle('gone',n>0||w);$('bsend').classList.toggle('gone',!n&&!w);$('bsend').textContent=n?`送出 ${n} 條修改`:'送出修改';
+  $('bxsend').title=n?'送出修改，並請 AI 改完後做一份剪接軟體的專案檔，讓你自己細修':'沒有要改的：輸出成片，再做一份剪接軟體的專案檔，讓你自己細修'}
+function changed(){sendUI();clearTimeout(saveT);saveT=setTimeout(()=>DDR.tell('rev-state',{state:stateObj()}),800)}
 function buildSrt(){return S.subs.filter(c=>c.text.trim()).map((c,i)=>`${i+1}\n${srtT(c.start)} --> ${srtT(c.end)}\n${c.text}\n`).join('\n')}
 function build(){
   const L=[],images=[];const cs=[...S.comments].sort((a,b)=>a.t-b.t);
@@ -1371,7 +1377,7 @@ let XSOFT='',LASTCOPY='';
 try{const v=LS.getItem('reviewXsoft');if(v)$('xsoft').value=v}catch(e){}
 $('xsoft').onchange=()=>{try{LS.setItem('reviewXsoft',$('xsoft').value)}catch(e){}};
 function otherUI(){
-  for(const k of ['bsend','bxsend','xsoft'])$(k).style.display='none';
+  for(const k of ['bsend','bok','bxsend','xsoft'])$(k).style.display='none';
   const c=$('bcopy');c.className='main';c.textContent='📋 複製修改清單';c.title='存檔，並把修改清單複製起來，自己貼給 AI 或剪接師';$('bclose').style.display='';
   $('bclose').onclick=async()=>{if($('askbox'))return;
     if(($('ctext').value.trim()||strokes.length)&&!await askSend('留言框裡還有沒按「加入留言」的內容，關掉就沒有了。','回去加入','直接關掉')){$('ctext').focus();return}
@@ -1383,7 +1389,7 @@ $('bcopy').onclick=async()=>{
   try{const r=await save(false);
   say(await copyOut(r)?(INFO.other?'✅ 意見已複製，還沒有給任何人：自己貼給 AI 或剪接師':'已複製，可以貼給 '+AI+' 了'):(showCopyBox(LASTCOPY),''))}catch(e){say(failMsg(e),true)}};
 $('bxsend').onclick=()=>{XSOFT=$('xsoft').value;return doSend()};
-$('bsend').onclick=()=>{XSOFT='';return doSend()};
+$('bsend').onclick=$('bok').onclick=()=>{XSOFT='';return doSend()};
 function askSend(msg,stay,goText){return new Promise(res=>{
   const b=document.createElement('div');b.id='askbox';b.innerHTML='<div role="dialog" aria-modal="true"><p></p><div class="r"><button data-go="1">直接送出</button><button class="main"></button></div></div>';
   b.querySelector('p').textContent=msg;const [go,no]=b.querySelectorAll('button');no.textContent=stay;if(goText)go.textContent=goText;
@@ -1398,10 +1404,11 @@ async function doSend(){
     if(!await askSend('留言框裡還有沒按「加入留言」的內容，直接送出的話 AI 看不到這一段。','回去加入')){$('ctext').focus();return}}
   if(!chkSeen&&S.subs.length&&S.cuts.length){const n=findIssues().length;chkSeen=true;
     if(n&&!await askSend(`送出前幫你把剪完的字再讀了一遍：還有 ${n} 個地方可能要刪（講兩次、贅字、長停頓）。`,'先看看')){openCheck();return}}
-  try{$('bsend').disabled=$('bxsend').disabled=true;say('送出中…',true);await save(true);const ok=false;
-    if(EMB||BACK){say('✅ 已送出，馬上回到「影片進度」。',true);if(BACK)setTimeout(()=>location.replace(BACK),4000)}
-    else say(`✅ 已送出，${AI} 會接著改${XSOFT?'，再做「'+XSOFT+'」剪接檔':''}，可以關掉這頁。`+(ok?`沒動靜就到對話貼上（已複製）`:`沒動靜就回對話說「審好了」`),true);$('bsend').disabled=true;$('bxsend').disabled=true}
-  catch(e){$('bsend').disabled=$('bxsend').disabled=false;say(failMsg(e),true)}}
+  const pass=!nEdits();if(pass&&!await askSend('沒有要改的地方，就直接輸出高畫質成片'+(XSOFT?`，再做一份「${XSOFT}」剪接檔`:'')+'。確定嗎？','再看看','沒問題，輸出成片'))return;
+  try{$('bok').disabled=$('bsend').disabled=$('bxsend').disabled=true;say('送出中…',true);await save(true);const ok=false;
+    if(EMB||BACK){say(pass?'✅ 收到，開始輸出高畫質成片。':'✅ 修改送出了，馬上回到「影片進度」。',true);if(BACK)setTimeout(()=>location.replace(BACK),4000)}
+    else say(pass?`✅ 收到，開始輸出高畫質成片${XSOFT?'，再做「'+XSOFT+'」剪接檔':''}。可以關掉這頁。`:`✅ 已送出，${AI} 會接著改${XSOFT?'，再做「'+XSOFT+'」剪接檔':''}，可以關掉這頁。`+(ok?`沒動靜就到對話貼上（已複製）`:`沒動靜就回對話說「審好了」`),true);$('bok').disabled=$('bsend').disabled=true;$('bxsend').disabled=true}
+  catch(e){$('bok').disabled=$('bsend').disabled=$('bxsend').disabled=false;say(failMsg(e),true)}}
 let FXC=[],fxCur=null,fxT0=0,fxOn=false,fxLoop0=0,fxN=0,fxDeb=null,fxThumb='',fxTouched=false,fxBusy=false,fxKind='字卡';
 let fxG={dx:0,dy:0,k:1,r:0},fxBB=null,fxScr={s:1,cx:0,cy:0},fxD={w:1080,h:1920,q:false};
 function fxDim(c){const vw=v.videoWidth,vh=v.videoHeight;
