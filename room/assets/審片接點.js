@@ -74,6 +74,8 @@ window.ddReview=(()=>{
       try{if(typeof ddReview.onSend!=='function')throw new Error('房間還沒接上送出');const r=await ddReview.onSend(d.data);if(r===false)error='連線斷了';else if(r&&r.error)error=String(r.error)}catch(x){error=String(x&&x.message||x)}
       if(!error){set(key(o),null);clearTimeout(bT);back(o,null)}
       if(f.contentWindow)f.contentWindow.postMessage({dd:'rev-ack',id:d.id,error},'*')}
+    else if(d.dd==='rev-file'){let error='',name='';try{if(typeof ddReview.onFile!=='function')throw new Error('房間還沒接上附檔');name=await ddReview.onFile(d.file,d.name)}catch(x){error=String(x&&x.message||x)}
+      if(f.contentWindow)f.contentWindow.postMessage({dd:'rev-ack',id:d.id,error,name},'*')}
     else if(d.dd==='rev-fs'){FULL=!!d.on;fit()}
     else if(d.dd==='rev-close'){close();if(ddReview.onClose)ddReview.onClose()}});
   addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,60));
@@ -81,4 +83,4 @@ window.ddReview=(()=>{
   addEventListener('keydown',e=>{const t=e.target;if(!F||!F.getClientRects().length||t!==document.body&&t!==document.documentElement)return;
     if(e.ctrlKey||e.metaKey?!/^z$/i.test(e.key):!/^( |ArrowLeft|ArrowRight|,|\.|x|v|Delete|Backspace|Escape)$/i.test(e.key))return;
     e.preventDefault();post({dd:'rev-key',key:e.key,code:e.code,ctrl:e.ctrlKey,meta:e.metaKey,alt:e.altKey})});
-  return{open,close,fit,pause:()=>post({type:'ddpause'}),theme:t=>post({type:'ddtheme',t}),get isOpen(){return !!F},rescue:null,getFile:null,onSend:null,onState:null,onTheme:null,onClose:null}})();
+  return{open,close,fit,pause:()=>post({type:'ddpause'}),theme:t=>post({type:'ddtheme',t}),get isOpen(){return !!F},rescue:null,getFile:null,onSend:null,onFile:null,onState:null,onTheme:null,onClose:null}})();

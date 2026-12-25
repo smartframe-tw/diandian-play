@@ -791,7 +791,24 @@ document.addEventListener('keydown',e=>{const tg=e.target,typing=tg.tagName==='T
   if(DICT){DICT.onPartial(({text})=>micShow(text));DICT.onFinal(({text})=>{micBase=(micBase?micBase+' ':'')+text;micShow('')});
     DICT.onState(({state})=>{if(state==='idle'){micUI(false);$('ctext').value=micBase}})}}}catch(e){DICT=null}})();
 $('selchip').onclick=()=>{attachSel=false;updSel()};
+/* 意見可以附檔（老闆 12-26：直接在這個畫面解決，不用回對話）。選檔、貼上、拖進來都行，選了就送出，框裡會出現（附檔：檔名） */
+let ATTN=0;
+function addAtt(box,after,up,tell,cls){
+  const b=document.createElement('button'),f=document.createElement('input');b.type='button';b.className=cls||'';b.dataset.ddFeature='note_attach';b.textContent='📎 附檔';b.title='附上圖片、LOGO 或其他檔案，也可以直接貼上或拖進來';f.type='file';f.multiple=true;f.hidden=true;
+  const go=async L=>{L=[...L];if(!L.length)return;ATTN++;b.disabled=true;
+    for(const [i,x] of L.entries()){b.textContent=L.length>1?`傳送中 ${i+1}／${L.length}`:'傳送中…';
+      try{if(!x.size)throw new Error('這是空的檔案');if(x.size>100*1048576)throw new Error('超過 100 MB，太大了');
+        const n0=/^image\.png$/i.test(x.name)?'貼上的圖_'+Date.now().toString(36)+'.png':x.name,n=await up(x,n0.replace(/[\\/:*?"<>|（）()\r\n]/g,'_'));
+        box.value=(box.value.trim()?box.value.trim()+' ':'')+`（附檔：${n}）`;box.dispatchEvent(new Event('input'));tell('✅ 已收到「'+n+'」，會跟這條意見一起交給 AI')}
+      catch(e){tell('「'+x.name+'」沒傳上去：'+(e&&e.message||e))}}
+    ATTN--;b.disabled=false;b.textContent='📎 附檔';f.value=''};
+  b.onclick=()=>f.click();f.onchange=()=>go(f.files);after.after(b,f);
+  box.addEventListener('paste',e=>{const L=e.clipboardData&&e.clipboardData.files;if(L&&L.length){e.preventDefault();go(L)}});
+  box.addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+  box.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();e.stopPropagation();go(e.dataTransfer.files)}});return b}
+addAtt($('ctext'),$('bmic'),async(x,n)=>(await DDR.ask('rev-file',{file:x,name:n})).name,m=>say(m)).id='batt';
 function addComment(){micWant=false;if(micOn){if(DICT){DICT.stop().catch(()=>{})}else if(mic){mic.stop()}micUI(false)}
+  if(ATTN){say('檔案還在傳，等它傳完再按');return}
   const text=$('ctext').value.trim();
   if(!text&&!strokes.length){say('先打一點意見，或在畫面上圈一下');return}
   const c={id:nextId++,t:v.currentTime,text:text||'（看畫記圈起來的地方）',thumb:CLOUD?grab(110,strokes.length>0,0.6):grab(200,strokes.length>0,0.7)};
@@ -1316,7 +1333,7 @@ async function save(quit){
 const strokeBox=L=>{const a=L.flat(),x=a.map(p=>p[0]),y=a.map(p=>p[1]),f=(q,m)=>Math.round(m(...q)*100);return `左 ${f(x,Math.min)}%～${f(x,Math.max)}%，上 ${f(y,Math.min)}%～${f(y,Math.max)}%`};
 const r2=x=>Math.round(x*100)/100;
 function sheetOf(b){const d=new Date(),st=S.style,notes=[];let k=0;
-  [...S.comments].sort((x,y)=>x.t-y.t).forEach(c=>{const o={'類別':c.fx?'字卡動畫':'留言','秒':r2(c.t),'要改什麼':c.text};if(c.range)o['範圍']=c.range.map(r2);
+  [...S.comments].sort((x,y)=>x.t-y.t).forEach(c=>{const o={'類別':c.fx?'字卡動畫':'留言','秒':r2(c.t),'要改什麼':c.text};{const L=[...c.text.matchAll(/（附檔：([^）\n]+)）/g)].map(m=>'_ir/附件/'+m[1]);if(L.length)o['附檔']=L}if(c.range)o['範圍']=c.range.map(r2);
     if(c.strokes){o['圈起來的位置']=strokeBox(c.strokes);o['畫記']=c.strokes;o['畫記圖']=b.images[k++].name}
     if(c.fx)o['字卡動畫']=c.fx;notes.push(o)});
   const cuts=S.cuts.map(c=>({'開始':r2(c.start),'結束':r2(c.end),'秒數':r2(c.end-c.start)}));
@@ -1337,7 +1354,7 @@ function sheetOf(b){const d=new Date(),st=S.style,notes=[];let k=0;
   const pass=!notes.length;
   if(XSOFT)notes.push({'類別':'剪接檔','秒':0,'要改什麼':`${pass?'輸出高畫質後':'改完後'}，另外做一份「${XSOFT}」的剪接檔，讓用戶自己細修`});
   return{'種類':pass?'過案':'審片意見','過案':pass,'片名':INFO.title||INFO.name,'看的版本':INFO.version||null,'片長':r2(dur),'意見':notes,'刪除段落':cuts,
-    '字幕':{'修改':subs,'樣式':hasStyle?style:null,'新字幕檔':b.srt||null},'剪接檔':XSOFT||null,'修改清單':b.md,'時間戳':pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())}}
+    '字幕':{'修改':subs,'樣式':hasStyle?style:null,'新字幕檔':b.srt||null},'剪接檔':XSOFT||null,'修改清單':b.md.replace(/（附檔：([^）\n]+)）/g,(m,n)=>`（附檔：${n}，檔案在 _ir/附件/${n}，請打開來用）`),'時間戳':pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())}}
 function showCopyBox(txt){
   let box=$('copybox');
   if(!box){box=document.createElement('div');box.id='copybox';
@@ -1376,6 +1393,7 @@ function askSend(msg,stay,goText){return new Promise(res=>{
   document.body.appendChild(b);no.focus()})}
 async function doSend(){
   if($('askbox'))return;
+  if(ATTN){say('檔案還在傳，等它傳完再送出');return}
   if($('ctext').value.trim()||strokes.length){
     if(!await askSend('留言框裡還有沒按「加入留言」的內容，直接送出的話 AI 看不到這一段。','回去加入')){$('ctext').focus();return}}
   if(!chkSeen&&S.subs.length&&S.cuts.length){const n=findIssues().length;chkSeen=true;
