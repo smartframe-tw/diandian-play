@@ -1,4 +1,4 @@
-# 給 Muse 看的安裝說明（v1.2.0-muse.1）
+# 給 Muse 看的安裝說明（v1.2.0-muse.2）
 
 你要在用戶自己的 Muse 裝好兩樣東西：**剪片程式**（放你的電腦）和**點點剪房間**（純網頁）。都已經做好了，不用寫程式。
 
@@ -13,13 +13,13 @@
 
 ## 第 1 步：下載＋安裝＋自檢（一次做完，只要同意一次）
 
-`<專案網址>` 換成用戶給你的網址：
+整行照貼：
 
 ```bash
-cd ~ && git clone --depth 1 -b v1.2.0-muse.1 <專案網址> diandian-muse && bash ~/diandian-muse/安裝.sh
+cd ~ && git clone --depth 1 -b v1.2.0-muse.2 https://github.com/smartframe-tw/diandian-play diandian-muse && bash ~/diandian-muse/安裝.sh
 ```
 
-- 沒有 git：下載 `<專案網址>/archive/refs/tags/v1.2.0-muse.1.zip`，解壓後資料夾改名 `~/diandian-muse`，再跑 `bash ~/diandian-muse/安裝.sh`。
+- 沒有 git：下載 `https://github.com/smartframe-tw/diandian-play/archive/refs/tags/v1.2.0-muse.2.zip`，解壓後資料夾改名 `~/diandian-muse`，再跑 `bash ~/diandian-muse/安裝.sh`。
 - `~/diandian-muse` 已經有了：直接跑 `bash ~/diandian-muse/安裝.sh`。
 - 裝好的樣子：最後一行是 `OK -> 裝好了`。它已經核對過每個檔的 SHA256，也真的剪過一支影片。
 - 自檢約 1～3 分鐘（預估，還沒在 Muse 上量過）。
@@ -117,7 +117,7 @@ AI 配音、複製聲音、數位人、動畫字卡、自動聽寫字幕，這�
 | 卡在哪 | 怎麼做 |
 |---|---|
 | 下載失敗、自檢說檔案不一樣 | 刪掉 `~/diandian-muse`，重跑第 1 步一次。還是不行就停，把錯誤原文給用戶 |
-| 沒有 ffmpeg | 問用戶同意後 `sudo apt-get install -y ffmpeg`，再跑 `bash ~/diandian-muse/安裝.sh` |
+| 沒有 ffmpeg | 安裝程式會自己下載一份。它說下載失敗，就等一下再跑一次 `bash ~/diandian-muse/安裝.sh` |
 | 自檢最後剪片那項不過 | 先建房間。跟用戶說：「程式還沒好，先用房間裡的『示範素材』和『我手機裡的』玩，這兩個在手機裡就能剪。」 |
 | 房間建不起來 | 不用房間。你在對話問 5 題：片名、哪種影片、直的橫的、多長、什麼感覺的音樂。照 `backend/後端規格.md` 的剪片單格式自己寫一份，接著走「收到剪片單」；意見在對話裡用「第幾秒＋要改什麼」 |
 | 房間裡複製不了 | 點「複製不了？」，長按那段字全選再複製 |
