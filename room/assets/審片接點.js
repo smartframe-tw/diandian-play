@@ -54,11 +54,19 @@ window.ddReview=(()=>{
     f.info=info(o);
     if(window.DD_REVIEW_HTML)f.srcdoc=window.DD_REVIEW_HTML;else f.src=base()+encodeURIComponent('審片.html');
     const m=typeof o.mount==='string'?document.querySelector(o.mount):o.mount;(m||document.body).appendChild(f);fit();
+    clearTimeout(deadT);deadT=setTimeout(()=>{if(F===f&&!f.ready)plain(f,o,m)},9000);
     return f.info.then(()=>true)}
+  /* 審片頁的程式被平台擋掉時的備用：至少看得到影片、打得了意見、送得出去 */
+  let deadT=0;async function plain(f,o,m){const i=await f.info;if(F!==f)return;const d=document.createElement('div');d.id='ddReviewPlain';d.style.cssText='max-width:760px;margin:0 auto;padding:14px';
+    const v=document.createElement('video');v.controls=true;v.playsInline=true;v.style.cssText='width:100%;max-height:60vh;background:#000;border-radius:10px';v.src=i.blob?URL.createObjectURL(i.blob):i.url||'';
+    const t=document.createElement('textarea');t.placeholder='要改哪裡？寫第幾秒、改什麼，一行一件。沒有要改就直接按過案';t.style.cssText='width:100%;min-height:110px;margin:10px 0;font:inherit;padding:10px';
+    const n=document.createElement('p');n.textContent='完整的審片畫面在這個房間打不開，先用這個簡單版。';const a=document.createElement('button'),b=document.createElement('button');a.className='main big';a.textContent='✓ 過案，輸出高畫質';b.className='big';b.textContent='照我寫的改';
+    const go=async ok=>{const x=t.value.trim();if(!ok&&!x)return t.focus();a.disabled=b.disabled=true;try{await ddReview.onSend({'過案':ok,'片名':o.title,'版本':o.version||1,'意見':ok?[]:x.split('\n').filter(Boolean).map(y=>({'內容':y})),'修改清單':ok?'':x})}catch(e){n.textContent='沒送出去：'+(e&&e.message||e);a.disabled=b.disabled=false}};
+    a.onclick=()=>go(true);b.onclick=()=>go(false);d.append(n,v,t,b,a);f.replaceWith(d);F=d}
   function close(){if(!F)return;post({type:'ddpause'});F.remove();F=null;O=null;FULL=false}
   addEventListener('message',async e=>{const d=e.data||{};if(!F||e.source!==F.contentWindow)return;const f=F,o=O;
     if(d.type==='ddtheme'){if(ddReview.onTheme)ddReview.onTheme(d.t)}
-    else if(d.dd==='rev-ready'){const i=await f.info;if(F===f){post({dd:'rev-open',info:i});if(matchMedia('(hover:hover)').matches)f.focus({preventScroll:true})}}
+    else if(d.dd==='rev-ready'){f.ready=true;const i=await f.info;if(F===f){post({dd:'rev-open',info:i});if(matchMedia('(hover:hover)').matches)f.focus({preventScroll:true})}}
     else if(d.dd==='rev-pref'){const p=get('prefs')||{};p[d.k]=d.v;set('prefs',p)}
     else if(d.dd==='rev-state'){const s=d.state;set(key(o),s);if(ddReview.onState)try{ddReview.onState(s,{job_id:o.job_id,version:o.version,title:o.title})}catch(x){}
       backSoon(o,{...s,comments:s.comments.map(c=>({...c,thumb:undefined}))})}   // 存到後端的不帶小圖，打開時再補

@@ -428,7 +428,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   </div>
 
   <div class="q" id="q-form">
-    <h2><span class="n">1</span>這支是什麼影片？<a class="dictln" href="#" onclick="return openDict('片型')" title="打開效果預覽，只看適合這種片的效果">📖 效果預覽</a></h2>
+    <h2><span class="n">1</span>這支是什麼影片？<a class="dictln" href="#" data-od="片型" title="打開效果預覽，只看適合這種片的效果">📖 效果預覽</a></h2>
     <p class="hint">選最接近的一種，AI 照這種片的剪法去剪。</p>
     <div class="cards" id="c-form" data-dd-feature="page_form_select"></div>
     <details id="shootTip" data-dd-feature="page_shoot_tips" class="note" style="display:none;margin-top:8px"><summary>📸 拍攝小技巧</summary><div id="shootTipTx" style="margin-top:4px"></div></details>
@@ -458,7 +458,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
 
   
   <div class="q" id="q-ta">
-    <h2><span class="n">2</span>片頭片名標題<a class="dictln" href="#" onclick="return openDict('片名')" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
+    <h2><span class="n">2</span>片頭片名標題<a class="dictln" href="#" data-od="片名" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
     <p class="hint">片名用專門的標題動畫出場，跟片中講重點的字卡分開；口播預設不放，想放也可以選</p>
       <div class="cards" id="c-ta" data-dd-feature="page_title_anim" style="margin-top:8px"></div>
       <div class="sub" id="taPosBox" style="margin-top:8px">
@@ -515,7 +515,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
       <div id="srcBox"><b>素材要怎麼來？</b><span class="note">　AI 幫你找或做，接著往下選就好</span>
       <div class="cards wide" id="c-src" data-dd-feature="page_nofoot_source" style="margin-top:8px"></div></div>
       <div id="sub-anim" data-dd-feature="page_anim_style" style="display:none;margin-top:12px">
-        <b>挑一種動畫風格</b><span class="note">　點卡片看示範</span><a class="dictln" href="#" onclick="return openDict('動畫風格')" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a>
+        <b>挑一種動畫風格</b><span class="note">　點卡片看示範</span><a class="dictln" href="#" data-od="動畫風格" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a>
         <div class="cards" id="c-anim" style="margin-top:8px"></div>
         <div id="animMine" style="display:none;margin-top:8px">
           <div class="drop-zone" id="animDrop">點這裡選你喜歡的風格圖（1～3 張，只收圖片）</div>
@@ -777,7 +777,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   </div>
 
   <div class="q" id="q-tone">
-    <h2><span class="n">6</span>色調<a class="dictln" href="#" onclick="return openDict('色調')" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
+    <h2><span class="n">6</span>色調<a class="dictln" href="#" data-od="色調" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
     <p class="hint" id="toneHint">同一個畫面，調成不同顏色的樣子。</p>
     <div id="logBox" style="display:none"></div>
     <div class="note" id="logRow" style="margin:0 0 10px">有些相機拍出來灰灰的（Log），出片時會自動變回正常顏色。<div class="row" id="c-log" style="margin-top:6px"></div></div>
@@ -787,7 +787,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   </div>
 
   <div class="q" id="q-trans">
-    <h2><span class="n">7</span>轉場：鏡頭跟鏡頭之間怎麼換？<a class="dictln" href="#" onclick="return openDict('轉場')" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
+    <h2><span class="n">7</span>轉場：鏡頭跟鏡頭之間怎麼換？<a class="dictln" href="#" data-od="轉場" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
     <div class="cards" id="c-trans" data-dd-feature="page_transition" style="margin-top:8px"></div>
   </div>
 
@@ -818,7 +818,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   </div>
 
   <div class="q" id="q-card">
-    <h2><span class="n">8</span>字卡風格<a class="dictln" href="#" onclick="return openDict('字卡')" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
+    <h2><span class="n">8</span>字卡風格<a class="dictln" href="#" data-od="字卡" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
     <p class="hint">AI 會自己抓重點（金句、數字、關鍵字）做成大字卡，你只要選風格。<b>可以選好幾個</b>，AI 會混著用。字幕照上一題的設定。</p>
     <div class="cards" id="c-card" data-dd-feature="page_card_style"></div>
     <p class="hint" style="margin:14px 0 6px"><b style="color:var(--tx)">字卡用什麼字型？</b></p>
@@ -831,7 +831,7 @@ h3.sh{margin:14px 0 4px;font-size:15px}
   </div>
 
   <div class="q" id="q-fx">
-    <h2><span class="n">9</span>動畫特效<a class="dictln" href="#" onclick="return openDict('動畫特效')" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
+    <h2><span class="n">9</span>動畫特效<a class="dictln" href="#" data-od="動畫特效" title="打開效果預覽，看這一關每個選項做出來的樣子">📖 效果預覽</a></h2>
     <p class="hint">開場、換段落、講到數據的地方，AI 加程式做的動畫。</p>
     <div class="cards mini" id="c-fx" data-dd-feature="page_fx"></div>
     <div class="sub" id="sub-fxstyle" style="display:none">
@@ -883,11 +883,18 @@ h3.sh{margin:14px 0 4px;font-size:15px}
 <script>
 /* Muse 的房間跑在沙盒裡：存不了資料的時候改放記憶體，頁面照樣能用（重新整理就會忘記） */
 function ddStore(init,tell){let bad=false;try{localStorage.getItem('x')}catch(e){bad=true}
-  if(!bad)return;window.DD_STRICT=1;
+  if(bad||self.origin==='null')window.DD_STRICT=1;   /* 房間沒有自己的網域時，內頁碰不到這一頁，資料改用訊息傳 */
+  if(!bad)return;
   const m=Object.assign({},init),s={getItem:k=>k in m?m[k]:null,setItem(k,v){m[k]=String(v);tell&&tell(k,m[k])},removeItem(k){delete m[k];tell&&tell(k,null)},_m:m};
   Object.defineProperty(window,'localStorage',{value:s,configurable:true});
   Object.defineProperty(document,'cookie',{get:()=>'',set(){},configurable:true})}
 ddStore();
+/* 房間的平台只准帶通行碼（nonce）的程式跑。內頁也要帶，不然效果預覽、影片審查整頁不會動 */
+function ddSeal(N){const P=HTMLIFrameElement.prototype,D=Object.getOwnPropertyDescriptor(P,'srcdoc');window.DD_NONCE=N;if(!N||!D||P.ddSealed)return;P.ddSealed=1;
+  const tag=h=>String(h).replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi,(m,a,b)=>/\bnonce\b/i.test(a)?m:'<script nonce="'+N+'"'+a+'>'+b+'<\/script>');
+  const me='<script nonce="'+N+'">'+ddSeal.toString().replace(/<\/script/gi,'<\\/script')+';ddSeal('+JSON.stringify(N)+')<\/script>';
+  Object.defineProperty(P,'srcdoc',{configurable:true,get(){return D.get.call(this)},set(h){h=tag(h);D.set.call(this,/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+me):me+h)}})}
+ddSeal((document.currentScript&&document.currentScript.nonce)||([...document.scripts].find(x=>x.nonce)||{}).nonce||'');
 </script>
 <script src="assets/後端.js"></script>
 <script src="assets/審片接點.js"></script>
@@ -903,7 +910,11 @@ ddStore();
   let ran=false,errs=[];
   const bar=t=>{const d=document.getElementById('missbar')||document.createElement('div');d.id='missbar';d.style.cssText='position:sticky;top:0;z-index:99;background:#fdecea;color:#7a1f1f;padding:10px 14px;font-size:15px;line-height:1.6;user-select:text';d.textContent=t;document.body.prepend(d)};
   addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message)){errs.push(e.message);if(!ran||!document.querySelector('.c'))bar('點點剪沒有打開成功。請截圖給你的 Muse：'+errs[0])}});
-  const run=()=>{if(ran)return;ran=true;document.querySelectorAll('script.ddmain').forEach(o=>{const s=document.createElement('script');if(nonce)s.nonce=nonce;s.textContent=o.textContent;o.after(s)})};
+  const run=async()=>{if(ran)return;ran=true;const L=[...document.querySelectorAll('script.ddmain')],N=nonce||window.DD_NONCE||'';
+    const put=(t,how)=>new Promise(r=>{const s=document.createElement('script');if(N)s.nonce=N;s.async=false;if(how==='in'){s.textContent=t;document.body.append(s);return r()}
+      s.src=how==='blob'?URL.createObjectURL(new Blob([t],{type:'text/javascript'})):'data:text/javascript;charset=utf-8,'+encodeURIComponent(t);s.onload=s.onerror=()=>r();document.body.append(s)});
+    for(const how of ['in','blob','data']){await put('window.ddRuns="'+how+'"',how);if(window.ddRuns===how){for(const o of L)await put(o.textContent,how);return}}
+    bar('點點剪打不開：這個房間不准頁面的程式執行。請截圖給你的 Muse')};
   const load=(f,n)=>new Promise(r=>{const s=document.createElement('script'),u=src(f);if(nonce)s.nonce=nonce;s.src=/^(data|blob):/.test(u)?u:u+(u.includes('?')?'&':'?')+'r='+n;s.onload=()=>r();s.onerror=()=>r();setTimeout(r,20000);document.head.append(s)});
   const why=async f=>{try{const r=await fetch(src(f),{cache:'no-store'});return r.ok?'檔案在，但讀不進來':'伺服器回 '+r.status}catch(e){return '連不到'}};
   window.ddBoot=async()=>{for(let n=1;n<=3;n++){const L=miss().filter(x=>x[0]!=='後端.js'||n<3);if(!L.length)break;await new Promise(r=>setTimeout(r,n*250));for(const x of L)if(!x[1]())await load(x[0],n)}
@@ -1017,8 +1028,9 @@ function ask(text,{ok='確定',no='取消',value}={}){return new Promise(done=>{
   const end=v=>{o.remove();done(v)};o.querySelector('.ok').onclick=()=>end(i?i.value.trim():true);o.querySelector('.no').onclick=()=>end(i?'':false);
   o.onkeydown=e=>{if(e.key==='Escape')end(i?'':false);if(e.key==='Enter'&&i){e.preventDefault();end(i.value.trim())}};document.body.append(o);(i||o.querySelector('.ok')).focus()})}
 /* 沙盒裡效果預覽碰不到這一頁，資料改用訊息傳 */
+const ddDump=()=>localStorage._m||Object.fromEntries(['ddDict','ddImg','ddSideW','ddRoom.theme'].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null));
 function dictSrc(hash,pick){if(pick){const p='<script>window.DD_PICK='+JSON.stringify(pick)+';window.DD_HASH='+JSON.stringify(hash)+'<\/script>';return dictSrc(hash).replace('<head>',()=>'<head>'+p)}
-  if(!window.DD_STRICT)return DD_DATA.dictHtml;const j=x=>JSON.stringify(x??null).replace(/</g,'\\u003c'),v={INIT:localStorage._m,AS:window.DD_ASSETS,DATA:{fx:DD_DATA.fx},HASH:hash||'',LIGHT:document.body.classList.contains('light'),BASE:new URL('.',document.baseURI).href};
+  if(!window.DD_STRICT)return DD_DATA.dictHtml;const j=x=>JSON.stringify(x??null).replace(/</g,'\\u003c'),v={INIT:ddDump(),AS:window.DD_ASSETS,DATA:{fx:DD_DATA.fx},HASH:hash||'',LIGHT:document.body.classList.contains('light'),BASE:new URL('.',document.baseURI).href};
   const s=ddStore.toString()+';'+CHILD_SRC.replace(/__([A-Z]+)__/g,(m,k)=>j(v[k]));return DD_DATA.dictHtml.replace('<head>',()=>'<head><script>'+s+'<\/script>')}
 addEventListener('message',e=>{const m=e.data,f=document.getElementById('f-dict');if(!m||m.dd!=='store'||!f||e.source!==f.contentWindow||!['ddDict','ddImg','ddSideW'].includes(m.k))return;
   m.v==null?localStorage.removeItem(m.k):localStorage.setItem(m.k,String(m.v))});
@@ -1029,7 +1041,7 @@ function ddFit(){const tb=$('tabs');tb.style.top=$('top').offsetHeight+'px';cons
 function ddTab(t,hash){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   document.body.classList.toggle('tab-other',t!=='pick');document.querySelectorAll('#panes>.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));$('foot').style.display=t==='dict'?'none':'';
   {const b=document.querySelector('#tabs [data-tab='+t+']');if(b)b.classList.remove('hot')}if(t==='mine')drawMine();if(t==='prog')setTimeout(growAll);if(V&&t!=='rev')V.pause();if(V&&t==='rev'){ddReview.fit();requestAnimationFrame(ddReview.fit)}audio.pause();const f=$('f-dict');f.style.display=t==='dict'?'block':'none';if(micBox)micStop();
-  if(t==='dict'){if(!f.dataset.loaded){f.dataset.loaded=1;f.dataset.hash=hash||'';f.srcdoc=dictSrc(hash)}else if(window.DD_STRICT)f.contentWindow.postMessage({dd:'sync',store:localStorage._m,hash:hash||'',light:document.body.classList.contains('light')},'*');else if(hash){try{f.contentWindow.ddGo(hash)}catch(e){}}}
+  if(t==='dict'){if(!f.dataset.loaded){f.dataset.loaded=1;f.dataset.hash=hash||'';f.srcdoc=dictSrc(hash)}else if(window.DD_STRICT)f.contentWindow.postMessage({dd:'sync',store:ddDump(),hash:hash||'',light:document.body.classList.contains('light')},'*');else if(hash){try{f.contentWindow.ddGo(hash)}catch(e){}}}
   {const o=$('toast');if(o)o.className=''}
   if(t==='pick')drawDpicks();window.scrollTo(0,0);ddFit();requestAnimationFrame(ddFit)}
 document.querySelectorAll('#tabs button[data-tab]').forEach(b=>b.onclick=()=>ddTab(b.dataset.tab));
@@ -2434,13 +2446,17 @@ function drawPhone(s){const u=s.room_url||DB.get('roomUrl',''),b=$('pphone');if(
 {const T='我要設定 Gemini 配音金鑰，請跳出安全輸入框讓我貼，設好念一句給我聽。';
   $('keySay').onclick=async()=>{const ok=await copyText(T);if(!ok)return ask('長按下面這句複製',{ok:'好了',no:'關閉',value:T});$('keySay').textContent='✓ 已複製，到 Muse 的聊天室貼上';setTimeout(()=>$('keySay').textContent='📋 複製要跟 Muse 說的話',4000)};
   $('keyGo').onclick=()=>{copyText('https://aistudio.google.com/apikey')}}   /* 平台不讓開新分頁時，網址也已經複製好 */
+/* 動作都掛在這裡，不寫在標籤上 */
+document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-od]');if(o){e.preventDefault();openDict(o.dataset.od);return}const l=e.target.closest&&e.target.closest('img[data-lb]');if(l)lightbox(l.src)});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('textarea[data-grow]'))grow(e.target)});
+document.addEventListener('error',e=>{const g=e.target&&e.target.dataset&&e.target.dataset.gone;if(g&&!e.target.closest('#p-prog,#p-done,#p-mine'))(g==='p'?e.target.parentNode:e.target).remove()},true);
 /* 圖、影片、聲音載不到：等一下重試一次，再請後端把檔案一塊一塊送過來（dd_file）；還是不行就寫明原因，不留黑框 */
 const GOT={},KIND={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'};
 function getFile(u){return GOT[u]||(GOT[u]=(async()=>{const P=[];let type='';for(let i=0,n=1;i<n;i++){const r=await call('dd_file',{job_id:jid(),url:u,index:i},2);if(!r.data_base64)throw new Error('後端沒有給檔案');n=+r.total||1;type=type||r.type;
     const s=atob(r.data_base64),a=new Uint8Array(s.length);for(let k=0;k<s.length;k++)a[k]=s.charCodeAt(k);P.push(a)}return new Blob(P,{type:type||KIND[(u.split('?')[0].match(/\.(\w+)$/)||[])[1]]||''})})().catch(e=>{delete GOT[u];throw e}))}
 const canPlay=u=>new Promise(r=>{const v=document.createElement('video');v.muted=true;v.preload='metadata';v.onloadedmetadata=()=>r(true);v.onerror=()=>r(false);setTimeout(()=>r(true),8000);v.src=u});
 ddReview.getFile=getFile;ddReview.rescue=async u=>{if(!/^(data|blob):/.test(u)&&!await canPlay(u))try{return await getFile(u)}catch(e){}return null};
-async function mend(el){const u=el.dataset.u0||(el.dataset.u0=el.getAttribute('src'));el.dataset.mend='1';el.removeAttribute('onerror');
+async function mend(el){const u=el.dataset.u0||(el.dataset.u0=el.getAttribute('src'));el.dataset.mend='1';
   const say=t=>{let d=el.nextElementSibling;if(!d||!d.classList.contains('nofile')){if(!t)return;d=document.createElement('div');d.className='nofile';el.after(d)}d.innerHTML=t;const b=d.querySelector('button');if(b)b.onclick=()=>{delete GOT[u];say('載入中…');mend(el)}};
   const on=s=>new Promise(r=>{const v=el.tagName!=='IMG',ok=v?'loadedmetadata':'load',f=x=>()=>{el.removeEventListener(ok,A);el.removeEventListener('error',B);r(x)},A=f(true),B=f(false);el.addEventListener(ok,A);el.addEventListener('error',B);el.src=s;if(v)el.load();setTimeout(B,20000)});
   await new Promise(r=>setTimeout(r,1200));if(!el.isConnected)return;let why='';
@@ -2508,9 +2524,9 @@ function mdPlain(t){
 }
 const SHOT=/([^\s，。、：:；;「」『』（）()\[\]]+?\.(?:mp4|mov|m4v|mkv|webm|avi|mts|jpe?g|png|heic|webp))/gi;
 function shotsOf(v){const fs=[...new Set(String(v).match(SHOT)||[])].slice(0,6).map(f=>{const x=Q.shots.find(o=>o.name===f);return [f,x&&x.url||THUMB[f]]}).filter(x=>x[1]);
-  return fs.length?'<div class="shots" data-dd-feature="prog_script_shots">'+fs.map(([f,u])=>`<figure><img loading="lazy" src="${E(u)}" alt="${E(f)}" onerror="this.parentNode.remove()" onclick="lightbox(this.src)"><figcaption>${E(f)}</figcaption></figure>`).join('')+'</div>':''}
+  return fs.length?'<div class="shots" data-dd-feature="prog_script_shots">'+fs.map(([f,u])=>`<figure><img loading="lazy" src="${E(u)}" alt="${E(f)}" data-gone="p" data-lb><figcaption>${E(f)}</figcaption></figure>`).join('')+'</div>':''}
 function lightbox(u){const o=document.createElement('div');o.id='lbox';o.innerHTML='<img alt="">';o.firstChild.src=u;o.onclick=()=>o.remove();document.body.append(o)}
-let SB=[];const growAll=()=>document.querySelectorAll('#pask textarea[oninput]').forEach(grow);const GROW='rows="8" oninput="grow(this)"';function grow(e){if(!e.offsetParent)return;e.rows=1;e.style.height='auto';e.style.height=e.scrollHeight+2+'px'}   /* 還沒顯示出來時量不到高度，先留 8 行，看得到再撐開 */
+let SB=[];const growAll=()=>document.querySelectorAll('#pask textarea[data-grow]').forEach(grow);const GROW='rows="8" data-grow';function grow(e){if(!e.offsetParent)return;e.rows=1;e.style.height='auto';e.style.height=e.scrollHeight+2+'px'}   /* 還沒顯示出來時量不到高度，先留 8 行，看得到再撐開 */
 if(window.ResizeObserver){let w=0;new ResizeObserver(()=>{const n=$('pask').clientWidth;if(n!==w){w=n;growAll()}}).observe($('pask'))}
 function scriptView(t){SB=scriptBlocks(t);let h='',on=false;
   SB.forEach((b,i)=>{if(b.k==='s'){if(!on){h+='<table class="sp" data-dd-feature="prog_script_twocol"><tr><th>段落</th><th>影部（看到的：畫面、字卡）</th><th>聲部（聽到的：講的話、配樂、音效）</th></tr>';on=true}
@@ -2526,12 +2542,12 @@ function srcView(q){if(!q.news)return '';const s=q.sources;if(!s||!s.length)retu
   return `<div data-dd-feature="prog_source_check"><h2>資料來源核對</h2><p class="phint">程式已經一筆一筆打開網址，看頁面上找不找得到這件事：✅ 對得上 ${n('✅')} 筆、⚠️ 要確認 ${n('⚠️')} 筆、❌ 找不到 ${n('❌')} 筆。⚠️、❌ 的請點開網址自己看，或按「請 AI 再上網查」。</p>`
     +s.map(x=>`<div class="srcb ${x.status==='❌'?'bad':x.status==='⚠️'?'wrn':''}"><span class="st">${E(x.status)}</span>${E(x.fact)}<br><span class="q0">${E(x.why)}</span>${web(x.url)?`<br><a href="${E(x.url)}" target="_blank" rel="noopener">${E(x.url)}</a>`:''}${x.quote?`<div class="q0">頁面上最像的一句：「${E(x.quote)}」</div>`:''}</div>`).join('')+'</div>'}
 function media(it,loop){const u=iurl(it),n=String(it.file||it.name||'')+' '+String(u||'').split('?')[0];if(!u)return '';
-  return it.video||!it.image&&!it.audio&&/\.(mp4|webm|mov|m4v)\b/i.test(n)?`<video src="${E(u)}" controls ${loop?'autoplay loop ':''}muted playsinline></video>`:it.audio||!it.image&&/\.(wav|mp3|m4a|aac|ogg)\b/i.test(n)?`<audio src="${E(u)}" controls></audio>`:`<img src="${E(u)}" alt="${E(it.name)}" onclick="lightbox(this.src)">`}
+  return it.video||!it.image&&!it.audio&&/\.(mp4|webm|mov|m4v)\b/i.test(n)?`<video src="${E(u)}" controls ${loop?'autoplay loop ':''}muted playsinline></video>`:it.audio||!it.image&&/\.(wav|mp3|m4a|aac|ogg)\b/i.test(n)?`<audio src="${E(u)}" controls></audio>`:`<img src="${E(u)}" alt="${E(it.name)}" data-lb>`}
 const mics=(id,ph,more='')=>`<input class="n" id="${id}" data-mic placeholder="${ph}" ${more}>`;
 function addMics(root){root.querySelectorAll('[data-mic]').forEach(t=>{t.removeAttribute('data-mic');const w=document.createElement('div');w.className='microw';t.before(w);w.append(t);
   w.insertAdjacentHTML('beforeend','<button type="button" class="mic" data-dd-feature="prog_note_mic">🎤 語音</button>');const b=w.lastChild;b._box=t;b.onclick=()=>micToggle(t)})}
 function drawAsk(q,k){if(!q){if(ASKK){ASKK='';Q=null;$('pask').innerHTML='';$('p-prog').classList.remove('wide');closeDD()}return}
-  if(k===ASKK)return;ASKK=k;Q=q;IT=[];const r=$('pask'),pics=(q.images||[]).map(u=>`<img src="${E(u)}" alt="" onclick="lightbox(this.src)">`).join('')+(q.videos||[]).map(u=>`<video src="${E(u)}" controls playsinline></video>`).join('')+(q.audios||[]).map(u=>`<audio src="${E(u)}" controls></audio>`).join('');
+  if(k===ASKK)return;ASKK=k;Q=q;IT=[];const r=$('pask'),pics=(q.images||[]).map(u=>`<img src="${E(u)}" alt="" data-lb>`).join('')+(q.videos||[]).map(u=>`<video src="${E(u)}" controls playsinline></video>`).join('')+(q.audios||[]).map(u=>`<audio src="${E(u)}" controls></audio>`).join('');
   $('p-prog').classList.toggle('wide',q.items.length>0&&q.type!=='挑素材');
   if(q.type==='挑素材'&&q.items.length)askPick(q,r);else if(q.items.length)askAll(q,r);else if(q.form)askForm(q,r,pics);
   else{r.innerHTML=`<div class="askcard"><b>${E(q.title||'先給你看')}</b>${pics}${q.text?`<div class="qt">${E(mdPlain(q.text))}</div>`:''}<textarea id="qtx" data-mic placeholder="要改哪裡？可以就不用填"></textarea><button type="button" class="main big" id="qok">✓ 可以，繼續剪</button><button type="button" class="big" id="qno">照我寫的改</button></div>`;
@@ -2559,7 +2575,7 @@ const SECT={
       ${it.can_save!==false?`<div class="row" style="margin-top:12px"><input class="n" id="vname${i}" maxlength="20" placeholder="喜歡這個聲音？取個名字存起來" style="flex:1;min-width:180px;width:auto"><select class="n" id="vmood${i}" style="width:auto">${[...new Set([cur,...M])].map(m=>`<option>${E(m)}</option>`).join('')}</select><button type="button" id="vsv${i}">💾 存成我的聲音</button></div><div class="pk" id="vsm${i}"></div>`:''}</div>`},
   M:(it,i)=>`<div class="pit" data-dd-feature="prog_material_review">${media(it)}<div class="pmeta"><b>${E(it.type||it.name)}</b>　${E(it.use)}<br>畫面標：${E(it.credit||'（沒寫）')}<br>${it.src_ok===true?'✅ 來源'+E(it.src_why==='打得開'?'網址打得開':it.src_why):it.src_ok===false?'❌ '+E(it.src_why):'ℹ️ '+E(it.src_why||'沒附來源網址')}${web(it.source)?`<br><a href="${E(it.source)}" target="_blank" rel="noopener">${E(it.source)}</a>`:''}</div>
       <div class="sg3" data-i="${i}"><button type="button" class="okb on" data-v="ok">✓ 可以用</button><button type="button" class="redo" data-v="redo">↻ 換一張</button><button type="button" class="redo" data-v="drop">✕ 不要</button></div>${mics('note'+i,'要換成什麼？（有寫就會換）')}</div>`,
-  L:(it,i)=>`<div class="pit" data-dd-feature="page_log"><h2>灰灰的素材要不要還原：${E(it.label||it.name)}</h2><p class="phint">有些相機拍出來灰灰的（Log），是留給後製調色的。右邊看起來才正常，就用還原後的。${it.count?`共 ${E(it.count)} 支。`:''}</p><div class="two">${[['before','還原前'],['after','還原後']].map(([k,t])=>`<figure><img src="${E(k==='after'?it.after||it.image:it.before)}" alt="${t}" onclick="lightbox(this.src)"><figcaption>${t}</figcaption></figure>`).join('')}</div>
+  L:(it,i)=>`<div class="pit" data-dd-feature="page_log"><h2>灰灰的素材要不要還原：${E(it.label||it.name)}</h2><p class="phint">有些相機拍出來灰灰的（Log），是留給後製調色的。右邊看起來才正常，就用還原後的。${it.count?`共 ${E(it.count)} 支。`:''}</p><div class="two">${[['before','還原前'],['after','還原後']].map(([k,t])=>`<figure><img src="${E(k==='after'?it.after||it.image:it.before)}" alt="${t}" data-lb><figcaption>${t}</figcaption></figure>`).join('')}</div>
     <div class="sg3" data-i="${i}"><button type="button" class="redo" data-v="keep">維持原來的樣子</button><button type="button" class="okb" data-v="fix">幫我還原</button></div>${(it.options||[]).length?`<label class="note">用哪一種還原：<select class="n" id="lk${i}">${it.options.map(o=>`<option value="${E(o.v)}"${o.v===it.kind?' selected':''}>${E(o['名稱']||o.v)}</option>`).join('')}</select></label>`:''}</div>`};
 function askAll(q,r){IT=q.items.map(it=>{const k=kindOf(it,q);return {name:it.name||q.type,k,it,set:k==='L'?(it.sure!==false?'fix':'keep'):'ok',options:k==='V'?vOpts(it):null,save:null,chg:false,rs:false}});
   const main=IT.map((T,i)=>[T,i]).filter(([T])=>T.k!=='M'),mat=IT.map((T,i)=>[T,i]).filter(([T])=>T.k==='M'),names=[...main.map(([T])=>T.k==='L'?'灰灰的素材':T.name),...(mat.length?['網路素材 '+mat.length+' 個']:[])];
@@ -2624,7 +2640,7 @@ async function habitSend(o){const id=jid();if(!id){flash('先送出一支片，M
 function hList(id,key,empty){const L=(HB||{})[key]||[],cat=HK[key];$(id).innerHTML=L.length?'<ul class="hl0">'+L.map((x,i)=>{const n=hname(x);if(!n)return '';const g=GONE.some(y=>y['類別']===cat&&y['名稱']===n);return `<li class="${g?'going':''}"><span>${E(n)}${x.note?`<br><small class="note">${E(x.note)}</small>`:''}</span><button type="button" data-k="${key}" data-i="${i}" ${g?'disabled':''}>${g?'刪除中':'✕ 刪掉'}</button></li>`}).join('')+'</ul>':`<p class="note">${empty}</p>`}
 function drawMine(){hList('hHab','habits','還沒有。剪完第一支片、過案後在「完成」按「幫我整理」，AI 就會開始記。');hList('hChk','checks','還沒有。');hList('hTool','tools','還沒有。');
   const L=((HB||{}).learned||[]).slice();(INFO.learned||[]).forEach(x=>{if(!L.some(y=>y.kind===x.kind&&y.name===x.name))L.push({...x,url:x.img})});const KN={'片名標題':'片頭片名標題'};
-  $('hLrn').innerHTML=L.length?'<div class="lst">'+L.map((x,i)=>{if(!x||!word(x.name))return '';const g=GONE.some(y=>y['名稱']===x.name&&y.kind===x.kind),u=x.url||x.img;return `<figure class="${g?'going':''}">${u?/\.(mp4|webm)/i.test(u.split('?')[0]+(x.preview||''))?`<video src="${E(u)}" muted loop autoplay playsinline></video>`:`<img loading="lazy" src="${E(u)}" alt="" onerror="this.remove()">`:''}<figcaption><b>${E(x.name)}</b><small>${E(KN[x.kind]||x.kind)}${x.summary?'・'+E(x.summary):''}</small><button type="button" data-k="learned" data-i="${i}" style="margin-top:6px;font-size:14px" ${g?'disabled':''}>${g?'刪除中':'✕ 刪掉'}</button></figcaption></figure>`}).join('')+'</div>':'<p class="note">還沒有。在「點選」的「參考影片」貼一支想學的片，剪完就會存在這裡。</p>';
+  $('hLrn').innerHTML=L.length?'<div class="lst">'+L.map((x,i)=>{if(!x||!word(x.name))return '';const g=GONE.some(y=>y['名稱']===x.name&&y.kind===x.kind),u=x.url||x.img;return `<figure class="${g?'going':''}">${u?/\.(mp4|webm)/i.test(u.split('?')[0]+(x.preview||''))?`<video src="${E(u)}" muted loop autoplay playsinline></video>`:`<img loading="lazy" src="${E(u)}" alt="" data-gone="1">`:''}<figcaption><b>${E(x.name)}</b><small>${E(KN[x.kind]||x.kind)}${x.summary?'・'+E(x.summary):''}</small><button type="button" data-k="learned" data-i="${i}" style="margin-top:6px;font-size:14px" ${g?'disabled':''}>${g?'刪除中':'✕ 刪掉'}</button></figcaption></figure>`}).join('')+'</div>':'<p class="note">還沒有。在「點選」的「參考影片」貼一支想學的片，剪完就會存在這裡。</p>';
   $('p-mine').querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,x=(k==='learned'?L:HB[k])[+b.dataset.i],n=hname(x);if(!await ask(`刪掉「${n}」？以後剪片就不會照這條做。`,{ok:'刪掉'}))return;
     const o={'動作':'刪掉','類別':HK[k],'名稱':n,...(k==='learned'?{kind:x.kind}:{})},onRoom=k==='learned'&&!((HB||{}).learned||[]).some(y=>y.kind===x.kind&&y.name===n);if(!(onRoom&&!jid())&&!await habitSend(o))return;
     if(k==='learned'){INFO.learned=(INFO.learned||[]).filter(y=>!(y.kind===x.kind&&y.name===n));DB.set('learned',INFO.learned);drawLearned()}

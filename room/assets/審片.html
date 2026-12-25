@@ -626,7 +626,7 @@ function parseSrt(t){const out=[],pat=/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):
   return out}
 const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 let PKFAIL=false,SHEET=null,VCORS=true,VURL='';
-async function decodePeaks(){try{const r=await fetch(VURL);if(!r.ok||+(r.headers.get('content-length')||0)>4e8)throw 0;
+async function decodePeaks(){try{const r=INFO.blob?{arrayBuffer:()=>INFO.blob.arrayBuffer()}:await fetch(VURL);if(INFO.blob?INFO.blob.size>4e8:!r.ok||+(r.headers.get('content-length')||0)>4e8)throw 0;
     const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,a=await new AC(1,1,8000).decodeAudioData(await r.arrayBuffer()),n=a.numberOfChannels,ch=[...Array(n)].map((_,i)=>a.getChannelData(i)),st=Math.round(a.sampleRate/100),pk=[];let top=1e-6;
     for(let i=0;i<a.length;i+=st){let m=0;for(let j=i;j<i+st&&j<a.length;j++){let x=0;for(const c of ch)x+=c[j];x=Math.abs(x/n);if(x>m)m=x}pk.push(m);if(m>top)top=m}
     PEAKS=pk.map(x=>Math.min(255,Math.floor(x*255/top)));PRATE=a.sampleRate/st}
