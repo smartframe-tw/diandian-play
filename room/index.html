@@ -966,7 +966,7 @@ const FORMS=[
  {v:'新聞快報',ic:'🚨',d:'突發事件、街頭現場；沒拍到也行，AI 找新聞圖或做示意圖',track:'A+B',grp:'拿現成的素材改'}];   
 const FORMS_NOFOOT=['一般影片','動畫影片','新聞快報'];   
 const FORM_GEN={v:'一般影片',lb:'AI 做素材',ic:'🖼️',d:'科普、新知、冷知識、心得；一張照片都沒有也行，AI 找圖、截新聞、做字卡和示意圖',grp:'沒拍東西也能做'};
-const FORM_ANIM={v:'動畫影片',lb:'AI 畫動畫',ic:'🎨',d:'故事、觀念說明；14 種畫風任選，或上傳圖用你自己的畫風',grp:'沒拍東西也能做'};
+const FORM_ANIM={v:'動畫影片',lb:'AI 畫動畫',ic:'🎨',d:'Muse 用自己的影片模型做：14 種畫風、真人寫實都可以，或上傳圖用你自己的畫風（用你的 Muse 額度）',grp:'沒拍東西也能做'};
 let formHas=null;
 function renderForms(){if(formHas)return;formHas=true;cards('c-form',[FORM_GEN,FORM_ANIM].concat(FORMS),'form',basic,()=>{if(S.form==='動畫影片')S.src='做成動畫';else if(S.src==='做成動畫')S.src=null;renderSrc();renderHas();refresh()})}
 function renderHas(){const free=INFO.free,need=S.form&&!FORMS_NOFOOT.includes(S.form);
@@ -1781,7 +1781,7 @@ function unlockTag(id){const u=((INFO||{}).unlock||{})[id];if(!u)return'';
   return'';}
 S.animRefs=[];
 function renderAnim(){
-  const list=[{v:'AI 看著辦',ic:'🎲',d:'AI 照文案內容挑一種'},...ANIMS,{v:'用我的風格',ic:'🖼️',d:'上傳參考圖，照它的畫法做'}];
+  const list=[{v:'AI 看著辦',ic:'🎲',d:'AI 照文案內容挑一種'},...ANIMS,{v:'真人寫實',ic:'🎥',d:'Muse 的影片模型做的寫實畫面，用你的 Muse 額度；會標 AI 生成'},{v:'用我的風格',ic:'🖼️',d:'上傳參考圖，照它的畫法做'}];
   cards('c-anim',list,'anim',o=>o.img?`<div class="pic avid" data-f="${o.f}" style="background-image:url('${o.img}')"></div><b>${o.v}</b><small>${o.d}</small>${o.f==='14_輕3D'?unlockTag('blender3d'):''}`:basic(o),o=>{
     const v=document.querySelector(`#c-anim .avid[data-f="${o.f}"]`);
     document.querySelectorAll('#c-anim video').forEach(x=>x.remove());
