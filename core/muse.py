@@ -9,7 +9,7 @@
   dd.sh 意見 "<這支片的資料夾>" <意見.txt>       記下用戶的審片意見，下一次出片版號才會往上加
   dd.sh 過案 "<這支片的資料夾>"                  輸出高畫質 → 出片關卡 → 收尾
   dd.sh 複製聲音 "<這支片的資料夾>"              用戶選了「複製我的聲音」：拿他傳的兩段錄音做（用他自己的 Gemini 金鑰）
-  dd.sh 試配音                                  金鑰放好後先念一句，確定能用
+  dd.sh 試配音 [聲音檔]                          金鑰接好後先念一句，確定能用；用安全連接的，把念好的那句給它
   dd.sh 金鑰                                    看 Gemini 金鑰設好沒有（只回有或沒有）
   dd.sh 模型 [壓縮檔]                            裝聽寫模型；下載不了時可以給模型壓縮檔
   dd.sh 自檢                                    裝好後的檢查，會真的剪一支 6 秒的測試片
@@ -494,19 +494,28 @@ def clone_me(a):
 
 def key(_):
     import voice
-    try:
-        voice.load_key()
+    if voice.has_key():
         print("有")
-    except voice.Fail:
-        print(f"沒有。用戶在安全輸入框填好後，存成這個檔（只放金鑰那一行）：{voice.MY_KEY}")
+    elif voice.linked():
+        print("有（在你的安全連接裡：配音時跑 voice.py，它會印出設定，你用連接配好再加 --配好的檔 收進來）")
+    else:
+        print("沒有。用你的安全連接（連接器）讓用戶自己貼金鑰，不要貼在對話、不要存成檔案；接好用它念一句，再跑：dd.sh 試配音 <那句的聲音檔>")
         sys.exit(1)
 
 
-def try_key(_):
-    """金鑰放好後先念一句，確定真的能用；大約花 0.05 元。"""
+def try_key(a):
+    """接好後先念一句，確定真的能用；大約花 0.05 元。給聲音檔＝用安全連接念的那一句。"""
     import voice
     to = ROOT / "自檢" / "試配音.wav"
     to.parent.mkdir(exist_ok=True)
+    if a:
+        d = dims(a[0])
+        if not d or d["秒"] < 1:
+            stop("這個聲音檔打不開或沒有聲音，用連接重念一次")
+        write(voice.LINK, {"試念過": time.strftime("%Y-%m-%d %H:%M"), "說明": "金鑰在 Muse 的安全連接裡，這裡沒有金鑰"})
+        return print(f"✓ AI 配音可以用（念了 {d['秒']:.1f} 秒）。把這個聲音檔傳給用戶聽，他聽得到才算好")
+    if not voice.has_key():
+        stop("這台沒有金鑰檔：用你的安全連接念一句「" + voice.TRY_TEXT + "」（聲音 Leda），再跑 dd.sh 試配音 <聲音檔>")
     try:
         voice.load_key()
         voice.gemini_direct(voice.TRY_TEXT, to, "Leda", voice.with_mood(voice.BASE_TONE, "平靜"), 1, None, 2)

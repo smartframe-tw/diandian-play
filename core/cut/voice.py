@@ -10,7 +10,7 @@
 聲音（session.json 的 cut_helper.voice.ai.pick）：
   {"kind":"mine","name":…}   用戶存的角色（~/.cut-helper/聲音庫.json：voice／base_tone／speed／model／moods{情緒:{f0,sample,saved}}；
                              照描述做的多 type:designed、desc、gender；複製本人的多 type:replicated、source、consent 兩段錄音）
-  {"kind":"muse"}            Muse 自己的聲音（免費，有中國腔）：你用自己的語音功能念好，再加 --muse檔 <聲音檔> 收進來
+  {"kind":"muse"}            Muse 自己的聲音（免費，有中國腔）：你用自己的語音功能念好，再加 --配好的檔 <聲音檔> 收進來
   {"kind":"gemini"}          挑一個聲音：照 ai.gender＋ai.tone（特質）對到 Gemini 內建聲音
   {"kind":"gemini","desc":…,"voice":"voice_…"}   用戶自己寫的描述：Gemini Voice design 做的聲音；沒有 voice＝沒試聽過，這裡自己做一次並記住，重配不會換聲音
 情緒：voice.ai.mood（MOODS 其中一個）；voice.ai.mood_note 是用戶自己寫的，有寫就只照它。所有聲音都能選。
@@ -182,12 +182,30 @@ def pick_of(ch):
     return "gemini", voice, voice, with_mood(p.get("tone") or BASE_TONE, mood), speed, None, MODEL
 
 
+LINK = MY_KEY.parent / "gemini_安全連接.json"
+
+
+def has_key():
+    try:
+        return bool(load_key())
+    except Fail:
+        return False
+
+
+def linked():
+    """用戶的金鑰在 Muse 的安全連接裡（試念過一句才算）。這裡只記「有接」，不碰金鑰。"""
+    try:
+        return bool(json.loads(LINK.read_text(encoding="utf-8")).get("試念過"))
+    except (OSError, ValueError):
+        return False
+
+
 def load_key():
     k = (os.environ.get("GEMINI_API_KEY") or os.environ.get("GEMINI_TTS_API_KEY") or "").strip()
     if not k and MY_KEY.is_file():
         k = MY_KEY.read_text(encoding="utf-8-sig").strip()
     if not k:
-        raise Fail("還沒設定 Gemini 配音金鑰：請用戶在你的安全輸入框填他自己的金鑰（不要貼在對話裡、不要印出來），存成環境變數 GEMINI_API_KEY 或檔案 ~/.cut-helper/gemini_key.txt，再跑一次")
+        raise Fail("還沒設定 Gemini 配音金鑰：請用戶自己貼在你的安全連接（連接器）裡，不要貼在對話、不要存成檔案；接好用它念一句給他聽，跑 dd.sh 試配音 <那句的聲音檔>，再跑一次")
     return k
 
 
@@ -763,16 +781,24 @@ def main(argv):
     kind, label, gvoice, tone, speed, ckey, model = pick_of(ch)
     mood = mood_of(ch)
 
-    if kind == "muse":
-        src = Path(a[a.index("--muse檔") + 1]).expanduser() if "--muse檔" in a else None
+    if not agreed and kind != "muse":
+        die("Gemini 配音要花錢（1 分鐘約 NT$0.5），用戶還沒同意：頁面沒勾「同意花費」。先問用戶，他親口同意再加 --同意付費")
+    if kind == "muse" or "--配好的檔" in a or (linked() and not has_key()):
+        src = next((Path(a[a.index(k) + 1]).expanduser() for k in ("--配好的檔", "--muse檔") if k in a[:-1]), None)
         if not src or not src.is_file():
-            die("用戶選的是「Muse 自己的聲音」（免費，不用金鑰）：用你自己的語音功能，照他選的" + str(((ch.get("voice") or {}).get("ai") or {}).get("gender") or "女聲")
-                + "，把下面這段整篇一次念成聲音檔，再跑同一行、最後加 --muse檔 <聲音檔>：\n" + text)
+            if kind == "muse":
+                die("用戶選的是「Muse 自己的聲音」（免費，不用金鑰）：用你自己的語音功能，照他選的" + str(((ch.get("voice") or {}).get("ai") or {}).get("gender") or "女聲")
+                    + "，把下面這段整篇一次念成聲音檔，再跑同一行、最後加 --配好的檔 <聲音檔>：\n" + text)
+            want = {"model": model, "voice": gvoice, "style": tone, "speed": speed, "text": text}
+            if not gvoice:
+                want["voice"] = "（用戶自己描述的聲音，先用 Voice design 做：" + str(((ch.get("voice") or {}).get("ai") or {}).get("pick", {}).get("desc") or label) + "）"
+            die("Gemini 金鑰在你的安全連接裡，程式碰不到：用那個連接照下面的設定叫 Gemini 配音，整篇一次配完、不要換聲音，存成 wav，"
+                "再跑同一行、最後加 --配好的檔 <聲音檔>。不要把金鑰拿出來、不要存成檔案：\n" + json.dumps(want, ensure_ascii=False, indent=1))
         r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-ar", "48000", "-ac", "1", str(out)], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode or not out.is_file():
             die("這個聲音檔讀不進來：" + r.stderr[-200:])
         chk = check_consistent(out)
-        log(ir, {"out": str(out), "kind": kind, "voice": label, "voice_id": "muse", "platform": "Muse", "sample": sample, "mood": mood,
+        log(ir, {"out": str(out), "kind": kind, "voice": label, "voice_id": gvoice or "muse", "platform": "Muse" if kind == "muse" else "Gemini（安全連接）", "sample": sample, "mood": mood,
                  "time": time.strftime("%m-%d %H:%M"), "readings": used_readings, "text": orig_text, **chk})
         print(f"OK -> {out}")
         return
