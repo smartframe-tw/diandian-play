@@ -1,0 +1,306 @@
+<!doctype html>
+<!--
+  scenes.html — 整頁動態片的舞台（配合 scenes.mjs 使用，不要直接開來看）
+  scenes.mjs 會把 spec 塞進 window.SPEC，再逐格呼叫 renderAt(t) 截圖。
+  想改版面、加場景樣式就改這支；每個場景都是一個 build<Kind>() 函式。
+-->
+<html><head><meta charset="utf-8">
+<style>
+  :root{
+    --beige:#EFE9DF; --ink:#1C1C1C; --accent:#E8572A; --green:#2F8F6A;
+    --teal:#4F7A8A; --mint:#8FD8B6; --dim:#6B655B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow:hidden;background:#000}
+  body{font-family:"Source Han Sans TC","Noto Sans CJK TC","PingFang TC",
+       "Microsoft JhengHei","Noto Sans CJK TC Regular",sans-serif;color:var(--ink)}
+  #stage{position:relative;overflow:hidden}
+  .scene{position:absolute;inset:0;display:none;overflow:hidden}
+  .bg-warm{background:radial-gradient(120% 80% at 50% 40%,#F6F1E8 0%,#EDE6DA 60%,#E4DCCD 100%)}
+  .bg-dark{background:radial-gradient(110% 70% at 50% 35%,#24444F 0%,#16303A 45%,#0C1A21 100%)}
+  .abs{position:absolute}
+  .cx{left:0;right:0;text-align:center}
+  .big{font-weight:900;line-height:1.14}
+  .num{font-family:"Noto Sans","Source Han Sans TC",sans-serif;font-weight:900}
+  .pill{display:inline-block;padding:.36em .95em;border-radius:999px;font-weight:700;letter-spacing:.05em}
+  .pill.green{border:.1em solid var(--green);color:var(--green);background:rgba(47,143,106,.08)}
+  .pill.teal{background:var(--teal);color:#fff}
+  .pill.mint{border:.08em solid var(--mint);color:var(--mint);background:rgba(127,200,169,.1)}
+  .card{position:absolute;background:#fff;border-radius:2%;overflow:hidden;
+        box-shadow:0 2.2% 5% rgba(40,30,10,.18)}
+  .mark{position:absolute;background:rgba(255,190,0,.42);mix-blend-mode:multiply;
+        border-radius:.3em;transform-origin:left center}
+  .ring{position:absolute;border:.6% solid var(--accent);border-radius:2.5%;
+        box-shadow:0 0 0 .7% rgba(232,87,42,.18)}
+  .wcard{position:absolute;background:#fff;border-radius:1.4%;overflow:hidden;
+         box-shadow:0 1.2% 3% rgba(40,30,10,.2)}
+  .wcard img,.card img{display:block;width:100%}
+  .row{position:absolute;border-radius:2.4%;background:rgba(255,255,255,.06);
+       border:.25% solid rgba(255,255,255,.08);display:flex;align-items:center;gap:1.2em}
+  .row .av{border-radius:50%;display:flex;align-items:center;justify-content:center;
+           font-family:"Noto Sans",sans-serif;font-weight:900;color:#fff;flex:none}
+  .row .nm{font-family:"Noto Sans","Source Han Sans TC",sans-serif;font-weight:900;color:#fff}
+  .row .rl{font-weight:700;color:#C9DCE2;flex:1;white-space:nowrap}
+  .row .ok{font-weight:700;color:#7EE8B2;background:rgba(47,191,113,.16);border-radius:.4em}
+  .hl{display:inline-block;background:var(--teal);color:#fff;border-radius:.16em;
+      padding:.02em .18em .08em}
+  .brand{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 .5% 1.4% rgba(0,0,0,.18)}
+  .brand img{width:100%;height:100%}
+  .hole{position:absolute;background:#000;border-radius:2%;
+        box-shadow:0 2.4% 6% rgba(0,0,0,.45)}
+</style></head>
+<body>
+<div id="stage"></div>
+<script>
+// ---------- 小工具 ----------
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>b<=a?1:clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const el=(cls,style,html)=>{const d=document.createElement("div");
+  if(cls)d.className=cls; if(style)Object.assign(d.style,style); if(html!=null)d.innerHTML=html; return d;};
+
+const SPEC=window.SPEC||{};
+const W=SPEC.width||1080, H=SPEC.height||1920, FPS=SPEC.fps||30;
+const U=H/1920;                       // 版面單位:所有尺寸照 1920 高等比縮放
+const px=n=>(n*U)+"px";
+const stage=document.getElementById("stage");
+stage.style.width=W+"px"; stage.style.height=H+"px";
+document.body.style.width=W+"px"; document.body.style.height=H+"px";
+
+// 進出場動畫
+function enter(node,t,t0,dy=60,dur=.4){const k=eo(p(t,t0,t0+dur));
+  node.style.opacity=k; node.style.transform=`translateY(${(1-k)*dy*U}px)`;}
+function pop(node,t,t0,dur=.34){const x=p(t,t0,t0+dur);
+  node.style.opacity=clamp(x*3); node.style.transform=`scale(${lerp(.62,1,x<=0?0:back(x))})`;}
+
+// ---------- 各種場景 ----------
+const BUILDERS={};
+
+// 大字卡:膠囊標籤 + 幾行大字 +（可選）數字跳動 + 波浪底線
+BUILDERS.title=(sc)=>{
+  const root=el("scene"), t0=sc.at[0];
+  const parts=[];
+  let y=sc.top!=null?sc.top:520;
+  if(sc.pill){const n=el("abs cx",{top:px(y)},`<span class="pill green" style="font-size:${px(40)}">${sc.pill}</span>`);
+    root.appendChild(n); parts.push({n,kind:"pop",at:t0}); y+=120;}
+  (sc.lines||[]).forEach((line,i)=>{
+    const n=el("abs cx big",{top:px(y),fontSize:px(sc.size||140)},line);
+    root.appendChild(n); parts.push({n,kind:"enter",at:t0+.05+i*.25}); y+=(sc.size||140)*1.25;});
+  let counter=null;
+  if(sc.count){
+    counter=el("abs cx",{top:px(y)},`<span class="num" style="font-size:${px(sc.count.size||280)};color:var(--accent);line-height:1">0</span>`);
+    root.appendChild(counter); parts.push({n:counter,kind:"pop",at:t0+.4}); y+=(sc.count.size||280)*1.15;
+  }
+  if(sc.after){const n=el("abs cx big",{top:px(y),fontSize:px(sc.afterSize||120)},sc.after);
+    root.appendChild(n); parts.push({n,kind:"enter",at:sc.at[1]-.5}); }
+  return {root,update(t){
+    parts.forEach(q=>q.kind==="pop"?pop(q.n,t,q.at):enter(q.n,t,q.at));
+    if(counter){const c=sc.count, k=eo(p(t,t0+.5,t0+Math.min(1.6,(sc.at[1]-t0)*.7)));
+      counter.firstChild.textContent=(c.prefix||"")+Math.round(lerp(c.from||0,c.to,k))+(c.suffix||"");}
+  }};
+};
+
+// 截圖特寫:一張圖在卡片裡推近拉遠,可以用螢光筆/紅框畫重點
+BUILDERS.shot=(sc)=>{
+  const root=el("scene"), t0=sc.at[0], t1=sc.at[1];
+  if(sc.pill) root.appendChild(el("abs cx",{top:px(sc.pillTop||250)},
+    `<span class="pill green" style="font-size:${px(40)}">${sc.pill}</span>`));
+  const box=sc.box||[60,360,960,980];              // 卡片在畫面上的位置(照 1080x1920 標)
+  const card=el("card",{left:px(box[0]),top:px(box[1]),width:px(box[2]),height:px(box[3])});
+  const cam=el("",{position:"absolute",left:0,top:0,transformOrigin:"0 0"});
+  const img=document.createElement("img"); img.src=sc.image;
+  cam.appendChild(img); card.appendChild(cam); root.appendChild(card);
+  const marks=(sc.marks||[]).map(m=>{
+    const n=el(m.style==="ring"?"ring":"mark"); cam.appendChild(n); return {n,m};});
+  let natural=null;
+  return {root,update(t){
+    if(!natural&&img.naturalWidth) natural=[img.naturalWidth,img.naturalHeight];
+    if(!natural) return;
+    cam.style.width=natural[0]+"px"; cam.style.height=natural[1]+"px";
+    img.style.width=natural[0]+"px";
+    const base=(box[2]*U)/natural[0];              // 1 倍 = 圖寬剛好塞滿卡片
+    const keys=(sc.camera&&sc.camera.length?sc.camera:[{t:0,focus:[natural[0]/2,natural[1]/2],zoom:1}]);
+    const lt=t-t0;
+    let k=keys[0];
+    for(let i=0;i<keys.length-1;i++){const a=keys[i],b=keys[i+1];
+      if(lt>=a.t&&lt<=b.t){const x=eio(p(lt,a.t,b.t));
+        k={focus:[lerp(a.focus[0],b.focus[0],x),lerp(a.focus[1],b.focus[1],x)],zoom:lerp(a.zoom,b.zoom,x)};break;}
+      if(lt>b.t) k=b;}
+    const s=base*(k.zoom||1);
+    cam.style.transform=`translate(${box[2]*U/2-k.focus[0]*s}px,${box[3]*U/2-k.focus[1]*s}px) scale(${s})`;
+    const kk=eo(p(t,t0,t0+.42));
+    card.style.opacity=kk; card.style.transform=`translateY(${(1-kk)*90*U}px) scale(${lerp(.95,1,kk)})`;
+    marks.forEach(({n,m})=>{
+      const [x,y,w,h]=m.rect;
+      Object.assign(n.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
+      const q=p(t,t0+m.at[0],t0+m.at[1]);
+      n.style.opacity=q>0?1:0;
+      n.style.transform=m.style==="ring"?`scale(${lerp(1.12,1,eo(q))})`:`scaleX(${q})`;
+    });
+  }};
+};
+
+// 回饋牆:一堆截圖飛進來堆滿畫面,再糊掉打上大字
+BUILDERS.wall=(sc)=>{
+  const root=el("scene"), t0=sc.at[0];
+  const wall=el("abs",{inset:"0"});
+  const cards=(sc.images||[]).map((im,i)=>{
+    // 預設排法:兩欄交錯往下鋪滿(右欄整體往下錯開,才不會像表格)
+    // 想自己排就在每張圖給 {"src":..., "at":[左%, 上%, 寬%]}
+    const col=i%2, row=Math.floor(i/2);
+    const rows=Math.max(1,Math.ceil((sc.images||[]).length/2));
+    const g=im.at||[col?50:3, 5+row*(78/rows)+(col?9:0), 47];
+    const n=el("wcard",{left:g[0]+"%",top:g[1]+"%",width:g[2]+"%",
+                        ["--r"]:((i%2?1:-1)*(2+i%3))+"deg"});
+    const img=document.createElement("img"); img.src=im.src||im; n.appendChild(img);
+    wall.appendChild(n); return n;});
+  root.appendChild(wall);
+  const veil=el("abs",{inset:"0",background:sc.dark?"rgba(12,26,33,.78)":"rgba(239,233,223,.72)",opacity:0});
+  root.appendChild(veil);
+  const at=sc.revealAt!=null?sc.revealAt:Math.max(0,(sc.at[1]-sc.at[0])-3.3);
+  const texts=[];
+  let y=sc.top||560;
+  if(sc.pill){const n=el("abs cx",{top:px(y)},`<span class="pill teal" style="font-size:${px(44)}">${sc.pill}</span>`);
+    root.appendChild(n);texts.push({n,at:at,kind:"pop"});y+=120;}
+  (sc.headline||[]).forEach((line,i)=>{const n=el("abs cx big",{top:px(y),fontSize:px(84),
+      color:sc.dark?"#fff":"var(--ink)"},line);
+    root.appendChild(n);texts.push({n,at:at+.4+i*.3,kind:"enter"});y+=110;});
+  if(sc.big){const n=el("abs cx big",{top:px(y),fontSize:px(sc.bigSize||250),color:"var(--accent)",lineHeight:"1.05"},sc.big);
+    root.appendChild(n);texts.push({n,at:at+1.3,kind:"pop"});y+=(sc.bigSize||250)*1.15;}
+  if(sc.sub){const n=el("abs cx big",{top:px(y),fontSize:px(110),color:sc.dark?"#fff":"var(--ink)"},sc.sub);
+    root.appendChild(n);texts.push({n,at:at+1.9,kind:"enter"});}
+  return {root,update(t){
+    const step=sc.step||.3;
+    cards.forEach((n,i)=>{const k=eo(p(t,t0+i*step,t0+i*step+.4));
+      n.style.opacity=k;
+      n.style.transform=`translateY(${(1-k)*140*U}px) scale(${lerp(.8,1,k)}) rotate(var(--r))`;});
+    const v=p(t,t0+at-.15,t0+at+.25);
+    wall.style.filter=`blur(${v*7}px)`; veil.style.opacity=v;
+    texts.forEach(q=>q.kind==="pop"?pop(q.n,t,t0+q.at):enter(q.n,t,t0+q.at));
+  }};
+};
+
+// 清單卡:一列一列亮起來(團隊成員、功能清單、步驟)
+BUILDERS.list=(sc)=>{
+  const root=el("scene"), t0=sc.at[0];
+  let y=sc.top||340;
+  const head=[];
+  if(sc.eyebrow){const n=el("abs cx",{top:px(y),fontWeight:700,fontSize:px(44),
+      color:"var(--mint)",letterSpacing:".2em"},sc.eyebrow);
+    root.appendChild(n);head.push({n,at:0});y+=70;}
+  if(sc.title){const n=el("abs cx big",{top:px(y),fontSize:px(92),color:"#fff"},sc.title);
+    root.appendChild(n);head.push({n,at:.07});y+=140;}
+  const rows=(sc.rows||[]).map((r,i)=>{
+    const n=el("row",{left:px(90),width:px(900),height:px(140),top:px(y+i*156),padding:`0 ${px(30)}`});
+    n.appendChild(el("av",{width:px(92),height:px(92),fontSize:px(48),
+      background:r.color||"var(--teal)"},(r.name||"?").slice(0,1)));
+    n.appendChild(el("nm",{fontSize:px(56),width:px(170)},r.name||""));
+    n.appendChild(el("rl",{fontSize:px(42)},r.role||""));
+    const ok=el("ok",{fontSize:px(34),padding:`${px(8)} ${px(20)}`},sc.badge||"✓ 上線");
+    n.appendChild(ok); root.appendChild(n); return {n,r,ok};});
+  return {root,update(t){
+    head.forEach(q=>enter(q.n,t,t0+q.at,40));
+    rows.forEach(({n,r,ok},i)=>{
+      const a=t0+(r.at!=null?r.at:i*.6), k=eo(p(t,a,a+.4));
+      n.style.opacity=k; n.style.transform=`translateX(${(1-k)*-120*U}px)`;
+      const until=r.until!=null?t0+r.until:(rows[i+1]&&rows[i+1].r.at!=null?t0+rows[i+1].r.at:sc.at[1]);
+      const on=t>=a&&t<until;
+      n.style.borderColor=on?"rgba(127,200,169,.9)":"rgba(255,255,255,.08)";
+      n.style.background=on?"rgba(79,122,138,.35)":"rgba(255,255,255,.06)";
+      const o=p(t,a+.35,a+.6); ok.style.opacity=o; ok.style.transform=`scale(${lerp(.5,1,back(o))})`;
+    });
+  }};
+};
+
+// 一句話卡:兩三行字,最後一行放大強調
+BUILDERS.statement=(sc)=>{
+  const root=el("scene"), t0=sc.at[0], dur=sc.at[1]-sc.at[0];
+  let y=sc.top||620; const parts=[];
+  // 時間點照場景長度分配:短場景也能在結束前把字上完(寫死 1 秒一行,2.5 秒的場景會來不及)
+  const step=Math.min(1.0, dur*0.28);
+  (sc.lines||[]).forEach((line,i)=>{
+    const n=el("abs cx big",{top:px(y),fontSize:px(sc.size||110),
+      color:sc.dark===false?"var(--ink)":"#fff"},line);
+    root.appendChild(n);parts.push({n,at:i*step,kind:"enter"});y+=(sc.size||110)*1.5;});
+  if(sc.big){const n=el("abs cx big",{top:px(y),fontSize:px(sc.bigSize||185),color:"var(--accent)"},sc.big);
+    root.appendChild(n);parts.push({n,at:Math.min((sc.lines||[]).length*step,dur*0.55),kind:"pop"});}
+  return {root,update(t){parts.forEach(q=>q.kind==="pop"?pop(q.n,t,t0+q.at):enter(q.n,t,t0+q.at))}};
+};
+
+// 結尾 CTA:小字 + 大字 + 一塊底色強調 + 往下指的箭頭
+BUILDERS.cta=(sc)=>{
+  const root=el("scene"), t0=sc.at[0]; let y=sc.top||560; const parts=[];
+  if(sc.small){const n=el("abs cx",{top:px(y),fontWeight:700,fontSize:px(56),
+      color:"var(--dim)",letterSpacing:".12em"},sc.small);
+    root.appendChild(n);parts.push({n,at:0,kind:"enter"});y+=120;}
+  (sc.lines||[]).forEach((line,i)=>{const n=el("abs cx big",{top:px(y),fontSize:px(116)},line);
+    root.appendChild(n);parts.push({n,at:1.1+i*.4,kind:"enter"});y+=170;});
+  if(sc.highlight){const n=el("abs cx big",{top:px(y),fontSize:px(170)},
+      `<span class="hl">${sc.highlight}</span>`);
+    root.appendChild(n);parts.push({n,at:2.2,kind:"pop"});y+=300;}
+  if(sc.foot){const n=el("abs cx",{top:px(y),fontWeight:700,fontSize:px(44),
+      color:"var(--teal)",letterSpacing:".1em"},sc.foot);
+    root.appendChild(n);parts.push({n,at:2.6,kind:"enter"});y+=110;}
+  const arrow=el("abs cx",{top:px(y),fontSize:px(110),color:"var(--accent)",fontWeight:900},"↓");
+  if(sc.arrow!==false) root.appendChild(arrow);
+  return {root,update(t){
+    parts.forEach(q=>q.kind==="pop"?pop(q.n,t,t0+q.at):enter(q.n,t,t0+q.at));
+    const o=p(t,t0+.3,t0+.6); arrow.style.opacity=o;
+    arrow.style.transform=`translateY(${Math.abs(Math.sin((t-t0)*5))*-30*U}px)`;
+  }};
+};
+
+// 影片嵌在場景裡:這裡只畫「洞」跟外框,真正的影片由 scenes.mjs 事後用 ffmpeg 疊上去
+BUILDERS.clip=(sc)=>{
+  const root=el("scene"), t0=sc.at[0];
+  if(sc.pill) root.appendChild(el("abs cx",{top:px(sc.pillTop||250)},
+    `<span class="pill mint" style="font-size:${px(40)}">${sc.pill}</span>`));
+  const box=sc.box||[160,350,760,1126];
+  const hole=el("hole",{left:px(box[0]),top:px(box[1]),width:px(box[2]),height:px(box[3])});
+  hole.dataset.clip="1";
+  root.appendChild(hole);
+  return {root,update(t){const k=eo(p(t,t0,t0+.45));
+    hole.style.opacity=k;
+    hole.style.transform=`translateX(${(1-k)*120*U}px) scale(${lerp(.92,1,k)})`;}};
+};
+
+// ---------- 組裝 ----------
+const scenes=(SPEC.scenes||[]).map(sc=>{
+  const build=BUILDERS[sc.kind];
+  if(!build) throw new Error("不認得的場景類型: "+sc.kind);
+  const made=build(sc);
+  made.root.classList.add(sc.bg==="dark"||(sc.bg==null&&SPEC.palette==="dark")?"bg-dark":"bg-warm");
+  made.sc=sc; stage.appendChild(made.root); return made;});
+
+if(SPEC.brand){
+  const b=el("brand",{right:px(44),top:px(236),width:px(84),height:px(84)});
+  const img=document.createElement("img"); img.src=SPEC.brand; b.appendChild(img);
+  stage.appendChild(b);
+}
+
+window.clipBoxes=()=>scenes.filter(s=>s.sc.kind==="clip").map(s=>{
+  const r=s.root.querySelector('[data-clip]').getBoundingClientRect();
+  return {at:s.sc.at, video:s.sc.video, in:s.sc.in||0, speed:s.sc.speed||1,
+          x:Math.round(r.x), y:Math.round(r.y), w:Math.round(r.width), h:Math.round(r.height)};
+});
+
+window.renderAt=async function(t){
+  for(const s of scenes){
+    const on=t>=s.sc.at[0]&&t<s.sc.at[1];
+    s.root.style.display=on?"block":"none";
+    if(on) s.update(t);
+  }
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  return true;
+};
+
+(async()=>{
+  await Promise.all([...document.images].map(im=>im.decode().catch(()=>{})));
+  if(document.fonts&&document.fonts.ready) await document.fonts.ready;
+  window.__ready=true;
+})();
+</script>
+</body></html>

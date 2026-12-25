@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#FFF4E6;overflow:hidden}
+svg{display:block}
+text{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:900}
+</style></head>
+<body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+<script>window.FLAT_W=1080;window.FLAT_H=1920;window.FLAT_DUR=10;</script>
+<script src="flat_lib.js"></script>
+<script>
+// 範例題目（虛構）：一天喝 8 杯水，一年喝掉幾個浴缸。換題目時只改這個檔案的 C、圖形函式、scene()、SFX。
+const C={bg:'#FFF4E6',ink:'#23304A',water:'#4AB3F4',deep:'#2C8DD8',light:'#BFE8FF',coral:'#FF6F59',coralD:'#E0533F',
+         mustard:'#FFC145',mint:'#4FC29A',white:'#FFFFFF',shade:'#E6ECF4'};
+
+// 大杯子（有描邊）：底部中心 (cx,yb)，高 h
+function glass(cx,yb,h,fill,t,sx=1,sy=1,op=1,seed=0){
+  const w=h*0.74,bw=w*0.76,H=h,top=yb-H;
+  const lvl=cl(fill)*0.84;
+  const L=(f)=>lerp(bw,w,f)/2;                 // 高度比例 f 處的半寬
+  let water='';
+  if(lvl>0){
+    const yw=yb-H*lvl, hw=L(lvl)-SW*0.6, hb=bw/2-SW*0.6;
+    const wv=Math.sin(t*7+seed)*H*0.022*(1-p(t,0,99)*0);
+    water=`<path d="M${cx-hb},${yb-SW/2} L${cx-hw},${yw+wv} Q${cx-hw/2},${yw-wv*1.5} ${cx},${yw} T${cx+hw},${yw-wv} L${cx+hb},${yb-SW/2} Z" fill="${C.water}"/>
+      <path d="M${cx-hb},${yb-SW/2} L${cx-lerp(bw,w,lvl*0.35)/2+SW*0.6},${yb-H*lvl*0.35} L${cx+lerp(bw,w,lvl*0.35)/2-SW*0.6},${yb-H*lvl*0.35} L${cx+hb},${yb-SW/2} Z" fill="${C.deep}" opacity="0.55"/>
+      <path d="M${cx-hw+8},${yw+wv+7} Q${cx-hw/2},${yw-wv*1.5+7} ${cx},${yw+7}" stroke="${C.light}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    for(let b=0;b<4;b++){                       // 水裡的小氣泡往上冒
+      const ph=((t*0.9+rnd(seed*7+b))%1), by=lerp(yb-12,yw+14,ph), bx=cx+(rnd(seed*13+b)-0.5)*bw*0.6+Math.sin(t*5+b)*3;
+      if(by>yw+10)water+=`<circle cx="${bx}" cy="${by}" r="${3+b%2*2}" fill="${C.light}" opacity="${0.9*(1-ph)}"/>`;
+    }
+  }
+  return `<g opacity="${op}" transform="translate(${cx} ${yb}) scale(${sx} ${sy}) translate(${-cx} ${-yb})">
+    <ellipse cx="${cx}" cy="${yb+10}" rx="${w*0.5}" ry="9" fill="${C.ink}" opacity="0.10"/>
+    <path d="M${cx-w/2},${top} L${cx-bw/2},${yb} L${cx+bw/2},${yb} L${cx+w/2},${top} Z" fill="${C.white}"/>
+    <path d="M${cx+w/2-16},${top} L${cx+bw/2-14},${yb} L${cx+bw/2},${yb} L${cx+w/2},${top} Z" fill="${C.shade}"/>
+    ${water}
+    <path d="M${cx-w/2},${top} L${cx-bw/2},${yb} L${cx+bw/2},${yb} L${cx+w/2},${top}" fill="none" stroke="${C.ink}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M${cx-w/2+18},${top+20} L${cx-w/2+24},${top+H*0.42}" stroke="${C.white}" stroke-width="7" stroke-linecap="round" opacity="0.95"/>
+  </g>`;
+}
+
+// 小圖示杯（不描邊、實心兩色）：底部中心 (cx,yb)，高 h
+function mini(cx,yb,h,op=1,sc=1){
+  const w=h*0.74*sc,bw=w*0.76,H=h*sc,top=yb-H;
+  return `<g opacity="${op}"><path d="M${cx-w/2},${top} L${cx-bw/2},${yb} L${cx+bw/2},${yb} L${cx+w/2},${top} Z" fill="${C.light}"/>
+    <path d="M${cx-lerp(bw,w,.8)/2},${yb-H*.8} L${cx-bw/2},${yb} L${cx+bw/2},${yb} L${cx+lerp(bw,w,.8)/2},${yb-H*.8} Z" fill="${C.water}"/></g>`;
+}
+
+// 浴缸（描邊、線寬同全片）：上緣中心 (cx,y)，寬 w
+function tub(cx,y,w,fill,t,k,sx=1,sy=1){
+  const h=w*0.5, r=w*0.24, x0=cx-w/2+12, x1=cx+w/2-12, yb=y+h;
+  const body=`M${x0},${y} L${x1},${y} L${x1},${yb-r} Q${x1},${yb} ${x1-r},${yb} L${x0+r},${yb} Q${x0},${yb} ${x0},${yb-r} Z`;
+  const lvl=cl(fill), wy=yb-lvl*(h-10);
+  let foam='';
+  if(lvl>0.85)for(let b=0;b<7;b++){const bx=lerp(x0+20,x1-20,b/6)+Math.sin(t*3+b)*4, rr=(10+rnd(k*9+b)*12)*p(lvl,0.85,0.15);
+    foam+=`<circle cx="${bx}" cy="${y+4}" r="${rr}" fill="${C.white}" stroke="${C.ink}" stroke-width="${SW*0.6}"/>`}
+  return `<g transform="translate(${cx} ${yb}) scale(${sx} ${sy}) translate(${-cx} ${-yb})">
+    <defs><clipPath id="tc${k}"><path d="${body}"/></clipPath></defs>
+    <ellipse cx="${cx}" cy="${yb+44}" rx="${w*0.46}" ry="11" fill="${C.ink}" opacity="0.10"/>
+    <path d="M${x0+r*0.9},${yb-4} l-14,40 M${x1-r*0.9},${yb-4} l14,40" stroke="${C.ink}" stroke-width="${SW+2}" stroke-linecap="round"/>
+    <path d="${body}" fill="${C.white}"/>
+    <rect x="${x1-26}" y="${y}" width="26" height="${h}" fill="${C.shade}" clip-path="url(#tc${k})"/>
+    <path d="M${x0-20},${wy+Math.sin(t*6+k)*4} Q${cx},${wy-8} ${x1+20},${wy-Math.sin(t*6+k)*4} V${yb+10} H${x0-20} Z" fill="${C.water}" clip-path="url(#tc${k})"/>
+    <rect x="${x0}" y="${yb-h*0.22}" width="${w}" height="${h}" fill="${C.deep}" opacity="${lvl>0.2?0.45:0}" clip-path="url(#tc${k})"/>
+    <path d="${body}" fill="none" stroke="${C.ink}" stroke-width="${SW}" stroke-linejoin="round"/>
+    ${foam}
+    <path d="M${x1-30},${y-6} v-${h*0.55} q0,-${h*0.18} -${h*0.18},-${h*0.18} h-18" fill="none" stroke="${C.ink}" stroke-width="${SW}" stroke-linecap="round"/>
+    <rect x="${cx-w/2-4}" y="${y-14}" width="${w+8}" height="22" rx="11" fill="${C.coral}" stroke="${C.ink}" stroke-width="${SW}"/>
+    <rect x="${cx-w/2+10}" y="${y-2}" width="${w-20}" height="6" rx="3" fill="${C.coralD}"/>
+  </g>`;
+}
+
+function scene(t){
+  let o='';
+  // ── 第一段：一天喝 8 杯水（0–3.9s）
+  const out1=ioCub(p(t,3.75,0.5)), dy1=-out1*260, op1=1-out1;
+  if(op1>0){
+    o+=`<g transform="translate(0 ${dy1})" opacity="${op1}">`;
+        for(let i=0;i<8;i++){
+      const col=i%4,row=Math.floor(i/4),cx=234+col*204,yb=1000+row*330;
+      const a=0.75+i*0.15, k=p(t,a,0.8), d=dropSquash(k);
+      if(!d)continue;
+      const yy=yb-d.y*(yb+120), fill=oCub(p(t,a+0.55,0.7));
+      o+=glass(cx,yy,210,fill,t,d.sx,d.sy,1,i+1);
+    }
+    o+=sweep(262,342,556,24,t,0.75,C.mustard);
+    o+=rise(540,330,'一天喝 8 杯水',108,C.ink,t,0.15);
+    o+='</g>';
+  }
+  // ── 第二段：× 365 天 → 2,920 杯（4.0–6.6s）
+  const in2=p(t,3.95,0.01)>0;
+  const up2=ioCub(p(t,6.35,0.55));               // 數字往上縮成小標
+  if(in2){
+    const ny=lerp(760,330,up2), ns=lerp(1,0.62,up2);
+    o+=`<g transform="translate(540 ${ny}) scale(${ns}) translate(-540 -760)">`;
+    o+=rise(540,560,'× 365 天',80,C.coral,t,4.05);
+    const nk=oCub(p(t,4.45,1.35)), num=Math.round(lerp(8,2920,nk)).toLocaleString('en-US');
+    const ck=p(t,4.35,0.45);
+    if(ck>0){const e=oBack(ck,1.4);
+      o+=sweep(250,778,580,28,t,5.8,C.mustard,0.3);
+      o+=`<text x="540" y="${760+(1-e)*90}" font-size="190" fill="${C.ink}" text-anchor="middle" opacity="${cl(ck*2)}">${num}<tspan font-size="110"> 杯</tspan></text>`;}
+    o+='</g>';
+    // 120 個小圖示波浪出現，再飛進浴缸
+    for(let i=0;i<120;i++){
+      const col=i%10,row=Math.floor(i/10), gx=232+col*68, gyb=1010+row*64;
+      const a=4.5+(col*0.6+row)*0.05, k=p(t,a,0.4);
+      if(k<=0)continue;
+      let cx=gx, yb=gyb, sc=oBack(k,2.2), op=1;
+      const tk=(row<6?0:2)+(col<5?0:1), fa=6.25+((row%6)*0.035+(col%5)*0.025), fk=p(t,fa,0.5);
+      if(fk>0){const e=iCub(fk);cx=lerp(gx,TUB[tk].x,e);yb=lerp(gyb,TUB[tk].y+40,e);sc*=1-0.7*e;op=1-e*e}
+      if(op>0.02)o+=mini(cx,yb,54,op,sc);
+    }
+  }
+  // ── 第三段：4 個浴缸（6.5–10s）
+  for(let k=0;k<4;k++){
+    const a=6.45+k*0.1, kk=p(t,a,0.55);
+    if(kk<=0)continue;
+    const r=kk, s=Math.exp(-5*r)*Math.cos(r*Math.PI*3), sx=oBack(cl(r*1.6),1.6)*(1+0.10*s), sy=oBack(cl(r*1.6),1.6)*(1-0.12*s);
+    const fill=ioCub(p(t,6.95+k*0.38,0.7));
+    o+=tub(TUB[k].x,TUB[k].y,330,fill,t,k,sx,sy);
+    const dk=p(t,6.95+k*0.38+0.7,0.5);
+    if(dk>0&&dk<1)o+=`<g opacity="${1-dk}"><circle cx="${TUB[k].x+150}" cy="${TUB[k].y-40-dk*50}" r="30" fill="${C.mint}"/><path d="M${TUB[k].x+136},${TUB[k].y-40-dk*50} l10,10 l18,-20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+  // 結論
+  const ek=p(t,8.55,0.5);
+  if(ek>0){const e=oBack(ek,1.5);
+    o+=`<g transform="translate(540 1640) scale(${e}) translate(-540 -1640)">
+      <rect x="120" y="1560" width="840" height="160" rx="80" fill="${C.ink}"/>
+      <text x="540" y="1668" font-size="78" fill="#fff" text-anchor="middle">一年喝掉 <tspan fill="${C.mustard}">4 個浴缸</tspan></text></g>`;
+    const ck=p(t,8.6,0.7);
+    for(let i=0;i<16;i++){const ang=i/16*Math.PI*2+0.2,r=lerp(330,520,oCub(ck));
+      if(ck<1)o+=`<rect x="${540+Math.cos(ang)*r}" y="${1640+Math.sin(ang)*r*0.4}" width="${16*(1-ck)}" height="${16*(1-ck)}" rx="4" transform="rotate(${i*40+ck*200} ${540+Math.cos(ang)*r} ${1640+Math.sin(ang)*r*0.4})" fill="${[C.coral,C.mustard,C.water,C.mint][i%4]}"/>`}
+  }
+  const nk2=p(t,9.0,0.5);
+  if(nk2>0)o+=`<text x="540" y="1800" font-size="34" style="font-weight:500" fill="${C.ink}" opacity="${nk2*0.55}" text-anchor="middle">每杯 250 毫升、浴缸約 180 公升估算</text>`;
+  return o;
+}
+const TUB=[{x:330,y:830},{x:750,y:830},{x:330,y:1200},{x:750,y:1200}];
+
+function render(t){
+  const seg=[[0,3.9],[3.9,2.6],[6.5,3.5]];
+  document.getElementById('s').innerHTML=FL.dots(t,[C.mustard,C.light,C.coral,C.mint])+FL.camera(t,scene(t),seg,[5.8,8.55])+FL.grain(t,C.ink);
+}
+// 音效時間表（秒、檔名、音量 dB）：輸出程式照這張混音
+window.SFX=[
+  ...[0,1,2,3,4,5,6,7].map(i=>[0.75+i*0.15+0.34,'accent/pop-'+(i%2+1)+'.mp3',-6]),
+  [0.12,'transition/swipe-1.mp3',-8],
+  [3.72,'transition/whoosh-1.mp3',-6],
+  [4.0,'transition/swipe-2.mp3',-8],
+  [4.45,'mood/clock-tick-1.mp3',-10],
+  [5.78,'transition/bass-impact-1.mp3',-5],
+  [6.2,'transition/whoosh-2.mp3',-7],
+  ...[0,1,2,3].map(k=>[6.45+k*0.1,'mood/cartoon-boing-'+(k%2+1)+'.mp3',-12]),
+  ...[0,1,2,3].map(k=>[6.95+k*0.38+0.7,'accent/ding-'+(k%2+1)+'.mp3',-9]),
+  [8.55,'accent/sparkle-1.mp3',-5],
+];
+FL.start(render,window.FLAT_DUR);
+</script>
+</body></html>

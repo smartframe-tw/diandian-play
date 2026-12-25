@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<!-- stage.html — Irene 疊加層舞台：接收 spec、建立卡片、依 seek(t) 逐格定位 -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #stage { position: relative; }
+  .card { position: absolute; left: 50%; will-change: transform, opacity; }
+  .stat-card {
+    background: #FFFFFF; border: 3px solid #1A1A1A; border-radius: 28px;
+    padding: 38px 64px 34px; text-align: center;
+    box-shadow: 10px 10px 0 rgba(26,26,26,0.92);
+    font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  .stat-num { font-size: 108px; font-weight: 800; color: #E860實測; line-height: 1.05; letter-spacing: 1px; }
+  .stat-label { font-size: 40px; font-weight: 600; color: #1A1A1A; margin-top: 6px; }
+  .punch-line { white-space: nowrap; font-family: "PingFang TC", "Noto Sans TC", sans-serif; text-align: center; }
+  .punch-word {
+    display: inline-block; font-size: 84px; font-weight: 800; color: #FFFFFF;
+    -webkit-text-stroke: 2.5px #1A1A1A; paint-order: stroke fill;
+    text-shadow: 0 6px 0 rgba(26,26,26,0.85); margin: 0 8px;
+    will-change: transform, opacity;
+  }
+  .punch-word.key { color: #E860實測; }
+  .punch-underline {
+    position: absolute; height: 10px; background: #E860實測; border-radius: 5px;
+    transform-origin: left center; will-change: transform;
+  }
+  .cta-pill {
+    display: inline-flex; align-items: center; gap: 18px;
+    background: #E860實測; color: #FFFFFF; border: 3px solid #1A1A1A;
+    border-radius: 999px; padding: 26px 54px;
+    font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 52px; font-weight: 800; letter-spacing: 2px;
+    box-shadow: 8px 8px 0 rgba(26,26,26,0.92);
+  }
+  .check-card {
+    background: #FFFFFF; border: 3px solid #1A1A1A; border-radius: 28px;
+    padding: 34px 56px; box-shadow: 10px 10px 0 rgba(26,26,26,0.92);
+    font-family: "PingFang TC", "Noto Sans TC", sans-serif;
+  }
+  .check-row { display: flex; align-items: center; gap: 24px; margin: 18px 0; will-change: transform, opacity; }
+  .check-box {
+    width: 54px; height: 54px; border: 4px solid #1A1A1A; border-radius: 14px;
+    flex: none; position: relative; background: #FFFFFF;
+  }
+  .check-box svg { position: absolute; inset: -8px 0 0 2px; overflow: visible; }
+  .check-box path {
+    fill: none; stroke: #E860實測; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .check-text { font-size: 46px; font-weight: 600; color: #1A1A1A; white-space: nowrap; }
+
+  /* ============ 風格庫：spec.style 切換整套視覺 ============ */
+
+  /* pop 普普：厚黑框＋奶油黃卡＋紅色重點＋卡片微傾 */
+  [data-style="pop"] .stat-card, [data-style="pop"] .check-card {
+    background: #FFF3B0; border: 6px solid #111111; border-radius: 18px;
+    box-shadow: 14px 14px 0 #111111; transform-origin: center;
+  }
+  [data-style="pop"] .stat-card { rotate: -1.5deg; }
+  [data-style="pop"] .check-card { rotate: 1.2deg; }
+  [data-style="pop"] .stat-num { color: #E03131; -webkit-text-stroke: 2px #111111; }
+  [data-style="pop"] .stat-label, [data-style="pop"] .check-text { color: #111111; font-weight: 800; }
+  [data-style="pop"] .punch-word { text-shadow: 0 8px 0 #111111; -webkit-text-stroke: 3px #111111; }
+  [data-style="pop"] .punch-word.key { color: #FFD43B; }
+  [data-style="pop"] .punch-underline { background: #E03131; height: 14px; }
+  [data-style="pop"] .check-box { border-width: 5px; border-radius: 8px; background: #FFFFFF; }
+  [data-style="pop"] .check-box path { stroke: #E03131; }
+  [data-style="pop"] .cta-pill {
+    background: #E03131; border: 6px solid #111111; box-shadow: 12px 12px 0 #111111;
+    font-weight: 800;
+  }
+
+  /* darkterm 深夜終端：碳黑卡＋等寬字＋終端綠 */
+  [data-style="darkterm"] .stat-card, [data-style="darkterm"] .check-card {
+    background: #0E1116; border: 2px solid #2A3240; border-radius: 14px;
+    box-shadow: 0 0 0 1px rgba(61,220,132,0.12), 0 18px 50px rgba(0,0,0,0.6);
+  }
+  [data-style="darkterm"] .stat-num {
+    color: #3DDC84; font-family: "SF Mono", Menlo, monospace; letter-spacing: 0;
+  }
+  [data-style="darkterm"] .stat-label, [data-style="darkterm"] .check-text {
+    color: #C8D2DC; font-family: "SF Mono", Menlo, monospace; font-weight: 500;
+  }
+  [data-style="darkterm"] .punch-word {
+    color: #E8EDF2; -webkit-text-stroke: 0; text-shadow: none;
+    font-family: "SF Mono", Menlo, monospace; font-weight: 700;
+  }
+  [data-style="darkterm"] .punch-word.key { color: #3DDC84; text-shadow: 0 0 26px rgba(61,220,132,0.55); }
+  [data-style="darkterm"] .punch-underline { background: #3DDC84; height: 6px; border-radius: 0; }
+  [data-style="darkterm"] .check-box { border: 3px solid #2A3240; border-radius: 6px; background: #0E1116; }
+  [data-style="darkterm"] .check-box path { stroke: #3DDC84; }
+  [data-style="darkterm"] .cta-pill {
+    background: #0E1116; border: 2px solid #3DDC84; color: #3DDC84;
+    box-shadow: 0 0 30px rgba(61,220,132,0.35);
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  [data-style="darkterm"] .cta-pill svg path { fill: #3DDC84; stroke: none; }
+
+  /* neon 霓虹：夜色卡＋青霓虹描邊＋外光暈 */
+  [data-style="neon"] .stat-card, [data-style="neon"] .check-card {
+    background: rgba(10,12,24,0.92); border: 3px solid #00E5FF; border-radius: 24px;
+    box-shadow: 0 0 32px rgba(0,229,255,0.45), inset 0 0 24px rgba(0,229,255,0.10);
+  }
+  [data-style="neon"] .stat-num { color: #00E5FF; text-shadow: 0 0 30px rgba(0,229,255,0.8); }
+  [data-style="neon"] .stat-label, [data-style="neon"] .check-text { color: #EAF6FF; }
+  [data-style="neon"] .punch-word {
+    color: #FFFFFF; -webkit-text-stroke: 0;
+    text-shadow: 0 0 18px rgba(255,255,255,0.5), 0 0 42px rgba(0,229,255,0.35);
+  }
+  [data-style="neon"] .punch-word.key { color: #FF3DBB; text-shadow: 0 0 22px rgba(255,61,187,0.85); }
+  [data-style="neon"] .punch-underline { background: #FF3DBB; box-shadow: 0 0 18px rgba(255,61,187,0.8); }
+  [data-style="neon"] .check-box { border-color: #00E5FF; background: rgba(10,12,24,0.9); box-shadow: 0 0 12px rgba(0,229,255,0.4); }
+  [data-style="neon"] .check-box path { stroke: #FF3DBB; }
+  [data-style="neon"] .cta-pill {
+    background: rgba(10,12,24,0.92); border: 3px solid #FF3DBB; color: #FFFFFF;
+    box-shadow: 0 0 30px rgba(255,61,187,0.55);
+  }
+  [data-style="neon"] .cta-pill svg path { fill: #FF3DBB; stroke: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+(function () {
+  "use strict";
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const outBack = (x) => { const c = 1.70158, k = c + 1; return 1 + k * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const inCubic = (x) => x * x * x;
+
+  // 進場/退場/懸浮三段共用的時間切割
+  function phases(t, tin, tout, dIn, dOut) {
+    return {
+      enter: clamp01((t - tin) / dIn),
+      exit: clamp01((t - (tout - dOut)) / dOut),
+      holdT: Math.max(0, t - tin),
+    };
+  }
+
+  const BUILDERS = {
+    /* 數字卡：{kind:"statCard", at:[in,out], value, label, top} */
+    statCard(stage, spec) {
+      const el = document.createElement("div");
+      el.className = "card stat-card";
+      el.innerHTML = '<div class="stat-num">0</div><div class="stat-label"></div>';
+      el.querySelector(".stat-label").textContent = spec.label || "";
+      stage.appendChild(el);
+      const numEl = el.querySelector(".stat-num");
+      const target = spec.value || 0;
+      const top = spec.top != null ? spec.top : 1000;  // 3.3:字幕帶上移到 1344 起,數字卡跟著往上
+      return function seek(t) {
+        const [tin, tout] = spec.at;
+        if (t < tin || t > tout) { el.style.opacity = "0"; return; }
+        const p = phases(t, tin, tout, 0.55, 0.35);
+        const pop = outBack(p.enter);
+        const rise = (1 - outCubic(p.enter)) * 90;
+        const float = Math.sin(p.holdT * 2.1) * 6;               // 懸浮呼吸
+        const gone = inCubic(p.exit);
+        el.style.opacity = String(Math.min(p.enter * 3, 1) * (1 - gone));
+        el.style.top = top + "px";
+        el.style.transform =
+          "translateX(-50%) translateY(" + (rise + float + gone * 70) + "px) scale(" + (0.82 + 0.18 * pop) + ")";
+        const count = Math.round(target * outCubic(clamp01(p.enter * 1.15)));
+        numEl.textContent = count.toLocaleString("en-US");
+      };
+    },
+
+    /* 金句字卡：{kind:"punchWord", at:[in,out], words:[{w,key}], top} 逐詞彈入＋關鍵詞畫底線 */
+    punchWord(stage, spec) {
+      const wrap = document.createElement("div");
+      wrap.className = "card punch-line";
+      const top = spec.top != null ? spec.top : 320;
+      wrap.style.top = top + "px";
+      const wordEls = [];
+      let keyEl = null;
+      for (const item of spec.words || []) {
+        const w = document.createElement("span");
+        w.className = "punch-word" + (item.key ? " key" : "");
+        w.textContent = item.w;
+        wrap.appendChild(w);
+        wordEls.push(w);
+        if (item.key && !keyEl) keyEl = w;
+      }
+      const line = document.createElement("div");
+      line.className = "punch-underline";
+      wrap.appendChild(line);
+      stage.appendChild(wrap);
+      const STAGGER = 0.14, DUR = 0.42;
+      // 每個詞可用 t 指定絕對出現秒數（對準講到那個詞的時間）；沒給就照預設節奏
+      const starts = (spec.words || []).map((item, i) =>
+        item.t != null ? item.t : spec.at[0] + i * STAGGER);
+      let fitted = false;
+      return function seek(t) {
+        if (!fitted) {  // 首次 seek 時字型已就緒：整行超寬就等比縮字
+          fitted = true;
+          const maxW = document.body.clientWidth * 0.94;
+          if (wrap.offsetWidth > maxW) {
+            const scale = maxW / wrap.offsetWidth;
+            for (const w of wordEls) w.style.fontSize = Math.floor(84 * scale) + "px";
+          }
+        }
+        const [tin, tout] = spec.at;
+        if (t < tin || t > tout) { wrap.style.opacity = "0"; return; }
+        const p = phases(t, tin, tout, 0.3, 0.3);
+        const gone = inCubic(p.exit);
+        wrap.style.opacity = String(1 - gone);
+        wrap.style.transform = "translateX(-50%) translateY(" + gone * -50 + "px)";
+        wordEls.forEach((w, i) => {
+          const wp = clamp01((t - starts[i]) / DUR);
+          const pop = outBack(wp);
+          w.style.opacity = String(Math.min(wp * 4, 1));
+          w.style.transform = "translateY(" + (1 - pop) * 60 + "px) scale(" + (0.6 + 0.4 * pop) + ")";
+        });
+        if (keyEl) {
+          const lastStart = Math.max(...starts) + DUR;
+          const lp = outCubic(clamp01((t - lastStart) / 0.35));
+          line.style.left = keyEl.offsetLeft + "px";
+          line.style.top = keyEl.offsetTop + keyEl.offsetHeight - 4 + "px";
+          line.style.width = keyEl.offsetWidth + "px";
+          line.style.transform = "scaleX(" + lp + ")";
+        } else {
+          line.style.transform = "scaleX(0)";
+        }
+      };
+    },
+    /* CTA 追蹤卡：{kind:"ctaCard", at:[in,out], text, top} 彈入＋心跳脈動 */
+    ctaCard(stage, spec) {
+      const el = document.createElement("div");
+      el.className = "card";
+      const pill = document.createElement("div");
+      pill.className = "cta-pill";
+      pill.innerHTML =
+        '<svg width="52" height="52" viewBox="0 0 24 24"><path d="M12 21C7 16.5 3 13.2 3 9.3 3 6.4 5.2 4.5 7.6 4.5c1.8 0 3.3 1 4.4 2.6 1.1-1.6 2.6-2.6 4.4-2.6 2.4 0 4.6 1.9 4.6 4.8 0 3.9-4 7.2-9 11.7z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.6"/></svg>' +
+        "<span></span>";
+      pill.querySelector("span").textContent = spec.text || "追蹤看更多";
+      el.appendChild(pill);
+      stage.appendChild(el);
+      const top = spec.top != null ? spec.top : 1120;  // 3.3:字幕帶上移到 1344 起(避開 IG/FB 下方遮擋),CTA 跟著往上
+      return function seek(t) {
+        const [tin, tout] = spec.at;
+        if (t < tin || t > tout) { el.style.opacity = "0"; return; }
+        const p = phases(t, tin, tout, 0.45, 0.3);
+        const pop = outBack(p.enter);
+        const gone = inCubic(p.exit);
+        // 心跳：hold 期間每 1.4 秒收放一次
+        const beat = 1 + Math.max(0, Math.sin(p.holdT * (Math.PI * 2) / 1.4)) * 0.045 * p.enter;
+        el.style.opacity = String(Math.min(p.enter * 3, 1) * (1 - gone));
+        el.style.top = top + "px";
+        el.style.transform =
+          "translateX(-50%) translateY(" + gone * 60 + "px) scale(" + (0.5 + 0.5 * pop) * beat + ")";
+      };
+    },
+
+    /* 打勾清單卡：{kind:"checkList", at:[in,out], items:[...], top} 逐列滑入＋紅勾依序畫出 */
+    checkList(stage, spec) {
+      const el = document.createElement("div");
+      el.className = "card check-card";
+      const rows = [];
+      for (const text of spec.items || []) {
+        const row = document.createElement("div");
+        row.className = "check-row";
+        row.innerHTML =
+          '<div class="check-box"><svg viewBox="0 0 54 54"><path d="M10 28 L23 41 L48 8"/></svg></div>' +
+          '<div class="check-text"></div>';
+        row.querySelector(".check-text").textContent = text;
+        el.appendChild(row);
+        const path = row.querySelector("path");
+        const len = 70; // 勾勾路徑長度（viewBox 座標系）
+        path.style.strokeDasharray = String(len);
+        rows.push({ row, path, len });
+      }
+      stage.appendChild(el);
+      const top = spec.top != null ? spec.top : 700;
+      const ROW_STAGGER = 0.18, ROW_DUR = 0.4;
+      const TICK_START = 0.7, TICK_STAGGER = 0.45, TICK_DUR = 0.3;
+      // spec.ticks = 每一項打勾的絕對秒數（對準講到那一項的時間）；沒給就照預設節奏
+      const tickAt = (spec.items || []).map((_, i) =>
+        (spec.ticks && spec.ticks[i] != null) ? spec.ticks[i]
+          : spec.at[0] + TICK_START + i * TICK_STAGGER);
+      return function seek(t) {
+        const [tin, tout] = spec.at;
+        if (t < tin || t > tout) { el.style.opacity = "0"; return; }
+        const p = phases(t, tin, tout, 0.4, 0.3);
+        const gone = inCubic(p.exit);
+        el.style.opacity = String(Math.min(p.enter * 3, 1) * (1 - gone));
+        el.style.top = top + "px";
+        el.style.transform =
+          "translateX(-50%) translateY(" + ((1 - outCubic(p.enter)) * 80 + gone * 60) + "px)";
+        rows.forEach((r, i) => {
+          const rp = outCubic(clamp01((t - tin - i * ROW_STAGGER) / ROW_DUR));
+          r.row.style.opacity = String(rp);
+          r.row.style.transform = "translateX(" + (1 - rp) * 60 + "px)";
+          const tp = outCubic(clamp01((t - tickAt[i]) / TICK_DUR));
+          r.path.style.strokeDashoffset = String(r.len * (1 - tp));
+        });
+      };
+    },
+  };
+
+  window.__irene = {
+    seekers: [],
+    builders: BUILDERS,
+    ctx: null,
+    load(spec) {
+      const stage = document.getElementById("stage");
+      document.body.dataset.style = spec.style || "classic";
+      const W = spec.width || 1080, H = spec.height || 1920;
+      for (const el of [document.documentElement, document.body, stage]) {
+        el.style.width = W + "px"; el.style.height = H + "px";
+      }
+      // 3.4 字型元素的主題：字體、字色跟著字幕走，一支片一個強調色（spec.theme 可改）
+      const th = Object.assign({
+        accent: "#F5C518", text: "#FFFFFF", ink: "#161616", paper: "#FBFBF8",
+        // 內建思源黑體（fonts/，可商用），每台電腦長相一樣；後面是載不到時的備援
+        font: '"Irene Sans","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif',
+        weight: 900, fatten: 0,
+      }, spec.theme || {});
+      const U = Math.min(W, H) / 1080;
+      this.ctx = { W, H, U, portrait: H > W, theme: th };
+      const rs = document.documentElement.style;
+      rs.setProperty("--ac", th.accent); rs.setProperty("--tx", th.text); rs.setProperty("--ink", th.ink);
+      rs.setProperty("--paper", th.paper); rs.setProperty("--mk", th.marker || th.accent);
+      rs.setProperty("--font", th.font); rs.setProperty("--wt", String(th.weight));
+      rs.setProperty("--fat", String(th.fatten)); rs.setProperty("--u", U + "px");
+      for (const card of spec.cards || []) {
+        const build = BUILDERS[card.kind];
+        if (!build) { console.warn("未知卡片類型：" + card.kind); continue; }
+        this.seekers.push(build(stage, card));
+      }
+      const imgs = [...document.images].map((im) => im.decode().catch(() => null));
+      const fonts = Promise.all([document.fonts.load('900 40px "Irene Sans"', "字"),
+                                 document.fonts.load('700 40px "Irene Sans"', "字")]).catch(() => null);
+      return Promise.all([fonts, document.fonts.ready, ...imgs]).then(() => {
+        const ok = [...document.fonts].some((f) => f.family.replace(/"/g, "") === "Irene Sans" && f.status === "loaded");
+        this.fontOk = ok;
+        // 內建字體載不到（檔案被刪）→ 系統黑體比較細，自動加粗補回來
+        if (!ok && !(spec.theme && (spec.theme.font || spec.theme.fatten != null))) rs.setProperty("--fat", "0.034");
+        return true;
+      });
+    },
+    seek(t) { for (const fn of this.seekers) fn(t); return true; },
+  };
+})();
+</script>
+<script src="type.js"></script>
+</body>
+</html>

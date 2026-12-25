@@ -1,0 +1,7 @@
+人臉辨識模型：YuNet（face_detection_yunet_2023mar.onnx），來源 OpenCV 官方模型庫 opencv/opencv_zoo，MIT 授權，可商用、可隨點點剪一起發。
+用途：qc_focus_shake.py 量主角的臉清不清楚。檔案不在就改看畫面中間，程式照樣能跑。
+sha256 8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4（2026-12-09 下載）
+
+臉部 478 點模型：face_landmarker.task，來源 Google MediaPipe 官方（storage.googleapis.com/mediapipe-models），Apache 2.0 授權，可商用、可隨點點剪一起發。
+用途：check_lipsync.py 量上下嘴唇距離，比對嘴型和聲音有沒有對上。需要 pip 套件 mediapipe（免費）。檔案不在就跳過嘴型檢查。
+sha256 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff（2026-12-09 下載）

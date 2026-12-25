@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#EEF3FF;overflow:hidden}
+#gl,#s{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+text{font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:900}
+</style></head>
+<body>
+<canvas id="gl"></canvas>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>window.FLAT_W=1080;window.FLAT_H=1920;window.FLAT_DUR=10;</script>
+<script src="three.min.js"></script>
+<script src="../扁平動畫/flat_lib.js"></script>
+<script src="l3d_lib.js"></script>
+<script>
+// 高處的東西不投影（不然地上會先出現一塊浮著的影子）
+// 範例題目（虛構）：每天存 100 元，一年存多少。換題目時只改這個檔案的 C、物件、scene3d()、overlay()、KEYS、SFX。
+const C={bg:'#EEF3FF',ink:'#23304A',gold:'#FFC145',coral:'#FF7A66',mint:'#4FC29A',blue:'#5B8DEF',lilac:'#A98BF5',hl:'#FFD86B'};
+L3.init({bg:C.bg});
+
+// ── 物件 ──
+const STACK=[...Array(8)].map(()=>L3.add(L3.coin()));
+const BARS=[{c:C.blue,v:3000,n:'1 個月'},{c:C.mint,v:9000,n:'3 個月'},{c:C.lilac,v:18000,n:'半年'},{c:C.coral,v:36500,n:'一年'}]
+  .map((b,i)=>Object.assign(b,{x:-3.45+i*2.3,h:0.6+6.6*b.v/36500,m:L3.add(new THREE.Mesh(L3.rboxGeo(1.5,0.4,1.5,0.2),L3.mat(b.c))),gh:-1}));
+const RAIN=[...Array(12)].map((_,i)=>({m:L3.add(L3.coin(0.55,0.13)),x:3.45+(rnd(i)-0.5)*4.2,z:(rnd(i+9)-0.5)*3.2,s:7.15+i*0.13,spin:4+rnd(i+3)*6}));
+
+function scene3d(t){
+  // A 段：硬幣一枚一枚掉下來疊高（0–3.4 秒），離場往上飛走
+  STACK.forEach((m,i)=>{const s=0.45+i*0.3, d=dropSquash(p(t,s,0.55)), out=iCub(p(t,3.3+i*0.03,0.5));
+    m.visible=!!d&&out<1; if(!m.visible)return;
+    m.position.set(0, i*0.2+d.y*6+out*12, 0); m.castShadow=d.y<0.3&&out<0.2; m.scale.set(d.sx,d.sy,d.sx); m.rotation.y=i*0.7});
+  // B 段：四根柱子長高（3.8 秒起），長高時重建圓角，不會被拉歪
+  BARS.forEach((b,i)=>{const k=p(t,3.8+i*0.35,0.75), hh=Math.max(0.08,b.h*oBack(k,1.3));
+    b.m.visible=k>0; if(!b.m.visible)return;
+    const q=Math.round(hh*50)/50; if(q!==b.gh){b.m.geometry.dispose();b.m.geometry=L3.rboxGeo(1.5,q,1.5,0.2);b.gh=q}
+    b.m.position.set(b.x,0,0);
+    // C 段：前三根往下退一點、讓主角出來
+    const back=oCub(p(t,6.9,0.6))*(i<3?1:0); b.m.position.z=-back*1.2});
+  // C 段：小硬幣掉在「一年」那根旁邊
+  RAIN.forEach(r=>{const d=dropSquash(p(t,r.s,0.8)); r.m.visible=!!d; if(!d)return;
+    r.m.position.set(r.x, d.y*10, r.z); r.m.castShadow=d.y<0.3; r.m.scale.set(d.sx,d.sy,d.sx);
+    const sp=d.y*r.spin; r.m.rotation.set(sp,0,sp*0.6)});
+}
+
+const KEYS=[{t:0,az:26,el:22,dist:11,tx:0,ty:1.1,tz:0},{t:3.3,az:40,el:20,dist:10.5,tx:0,ty:1.1,tz:0},
+            {t:4.2,az:-20,el:15,dist:33,tx:0,ty:3.7,tz:0},{t:6.8,az:-12,el:15,dist:31,tx:0,ty:3.7,tz:0},
+            {t:7.6,az:-26,el:13,dist:27,tx:2.6,ty:3.4,tz:0},{t:10,az:-32,el:13,dist:25.5,tx:2.6,ty:3.4,tz:0}];
+
+function fadeUp(str,t,a,b){const k=oCub(p(t,b,0.4));return k?`<g opacity="${1-k}" transform="translate(0 ${-k*60})">${str}</g>`:str}
+
+function overlay(t){
+  let o='';
+  // A 段字
+  if(t<4) o+=fadeUp(rise(540,330,'每天存 100 元',96,C.ink,t,0.15)+sweep(300,350,480,22,t,1.1,C.hl),t,0,3.3);
+  if(t<4) o+=fadeUp(rise(540,440,'聽起來不多',54,'#5A6680',t,1.4),t,0,3.3);
+  // B 段字＋柱子標籤
+  if(t>=3.7&&t<7.4){
+    o+=fadeUp(rise(540,300,'一年下來會變多少？',78,C.ink,t,3.85),t,0,6.85);
+    BARS.forEach((b,i)=>{const k=p(t,3.8+i*0.35+0.6,0.35); if(!k)return;
+      const top=L3.toScreen(b.x,b.h+0.35,0), bot=L3.toScreen(b.x,-0.15,0.9);
+      const lab=`<text x="${top.x}" y="${top.y+(1-oCub(k))*20}" font-size="44" fill="${C.ink}" text-anchor="middle" opacity="${cl(k*2)}">${b.v.toLocaleString()}</text>`+
+                `<text x="${bot.x}" y="${bot.y+52}" font-size="36" fill="#5A6680" text-anchor="middle" opacity="${cl(k*2)}">${b.n}</text>`;
+      o+=fadeUp(lab,t,0,6.85)});
+  }
+  // C 段字
+  if(t>=6.9){
+    o+=rise(540,1600,'一年存下',64,'#5A6680',t,7.0);
+    o+=sweep(250,1730,580,30,t,7.75,C.hl)+rise(540,1760,'36,500 元',128,C.ink,t,7.25,'middle',0.06);
+  }
+  return o;
+}
+
+function render(t){
+  scene3d(t); L3.camKeys(t,KEYS); L3.shot();
+  document.getElementById('s').innerHTML=overlay(t)+FL.grain(t,C.ink);
+}
+// 音效時間表（秒、檔名、音量 dB）：輸出程式照這張混音
+window.SFX=[
+  [0.12,'transition/swipe-1.mp3',-8],
+  ...[0,1,2,3,4,5,6,7].map(i=>[0.45+i*0.3+0.23,'action/cash-'+(i%2+1)+'.mp3',-12]),
+  [3.3,'transition/whoosh-1.mp3',-6],
+  [3.8,'transition/riser-1.mp3',-12],
+  ...[0,1,2,3].map(i=>[3.8+i*0.35+0.5,'mood/cartoon-boing-'+(i%2+1)+'.mp3',-12]),
+  [6.85,'transition/whoosh-2.mp3',-7],
+  [7.3,'transition/bass-impact-1.mp3',-5],
+  ...[0,3,6,9].map(i=>[7.15+i*0.13+0.34,'accent/ding-'+(i%2+1)+'.mp3',-11]),
+  [7.8,'accent/sparkle-1.mp3',-6],
+];
+FL.start(render,window.FLAT_DUR);
+</script>
+</body></html>

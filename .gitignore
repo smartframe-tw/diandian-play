@@ -1,5 +1,8 @@
 .venv/
+.browser/
+.node/
 __pycache__/
+node_modules/
 影片/
-設定/
 自檢/
+.home

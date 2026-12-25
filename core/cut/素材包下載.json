@@ -1,0 +1,9 @@
+{
+ "說明": "點點剪素材包（配樂、特效範本、字型）。安裝時由 get_assets.py 下載，放在 ~/.cut-helper/素材/，不用登入。",
+ "version": "20261216",
+ "file": "點點剪素材包_20261216.zip",
+ "size": 1183319115,
+ "sha256": "dfcd89503b38c1f1692414fb95ae5c28ac53c15033433779660fab622020f771",
+ "url": "https://drive.google.com/file/d/1-DLv-NIndeBspOJT8fOViXBSCSdan0Bd/view",
+ "內容": {"配樂": 155, "特效": 66, "字型": 24, "動畫風格": 14}
+}

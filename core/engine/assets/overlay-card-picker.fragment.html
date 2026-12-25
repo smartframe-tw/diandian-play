@@ -1,0 +1,138 @@
+<div id="irene-overlay-picker">
+  <div class="iop-shell">
+    <aside class="iop-sidebar" aria-label="貼卡樣板">
+      <h2>貼卡樣板</h2>
+      <p class="text-muted">點選款式，右側立即放大預覽</p>
+      <div class="iop-options" role="listbox" aria-label="選擇貼卡風格"></div>
+    </aside>
+
+    <main class="iop-main">
+      <div class="iop-heading">
+        <div>
+          <span class="text-muted">目前預覽</span>
+          <h2 id="iop-name">品牌極簡資訊卡</h2>
+        </div>
+        <span class="viz-badge" id="iop-number">01</span>
+      </div>
+
+      <div class="iop-stage" aria-live="polite">
+        <div class="iop-video">
+          <div class="iop-wall"></div>
+          <div class="iop-person" aria-hidden="true">
+            <div class="iop-head"></div>
+            <div class="iop-body"></div>
+          </div>
+          <div class="iop-caption">不需要粉絲，也能開始接案</div>
+          <div id="iop-preview"></div>
+        </div>
+      </div>
+
+      <p class="text-muted" id="iop-desc">適合課程、教學與品牌影片；資訊清楚、最百搭。</p>
+      <div class="viz-controls">
+        <button type="button" class="btn btn-primary" id="iop-choose">選這個風格</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+#irene-overlay-picker { width: 100%; color: var(--foreground); }
+#irene-overlay-picker .iop-shell { display:grid; grid-template-columns: 220px minmax(0,1fr); gap:20px; align-items:start; }
+#irene-overlay-picker .iop-sidebar { min-width:0; }
+#irene-overlay-picker .iop-sidebar h2, #irene-overlay-picker .iop-main h2 { margin:0; }
+#irene-overlay-picker .iop-options { display:grid; gap:8px; margin-top:16px; }
+#irene-overlay-picker .iop-option { width:100%; text-align:left; justify-content:flex-start; }
+#irene-overlay-picker .iop-option[aria-selected="true"] { background:var(--primary); color:var(--primary-foreground); }
+#irene-overlay-picker .iop-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-bottom:12px; }
+#irene-overlay-picker .iop-stage { background:var(--muted); padding:12px; border-radius:12px; }
+#irene-overlay-picker .iop-video { position:relative; aspect-ratio:16/9; overflow:hidden; border-radius:8px; background:linear-gradient(115deg,#2a201a 0 52%,#31454a 52% 100%); }
+#irene-overlay-picker .iop-wall { position:absolute; inset:0 48% 0 0; opacity:.5; background:repeating-linear-gradient(90deg,#5b3b27 0 8px,#201713 8px 13px); }
+#irene-overlay-picker .iop-person { position:absolute; left:49%; bottom:8%; width:24%; height:72%; }
+#irene-overlay-picker .iop-head { position:absolute; left:28%; top:0; width:44%; aspect-ratio:1; border-radius:50%; background:#c78f69; }
+#irene-overlay-picker .iop-body { position:absolute; inset:28% 0 0; border-radius:46% 46% 12% 12%; background:linear-gradient(135deg,#efe9df,#b9c96a); }
+#irene-overlay-picker .iop-caption { position:absolute; left:50%; transform:translateX(-50%); bottom:5%; padding:6px 14px; border-radius:8px; background:rgba(0,0,0,.78); color:#ffe800; font-weight:500; white-space:nowrap; }
+#irene-overlay-picker #iop-preview { position:absolute; left:5%; top:10%; width:40%; }
+#irene-overlay-picker .iop-overlay { box-sizing:border-box; }
+#irene-overlay-picker .brand { padding:16px 18px 16px 26px; border-left:8px solid #14c697; border-radius:4px 16px 16px 4px; background:rgba(249,252,251,.96); color:#18202a; box-shadow:0 12px 30px rgba(0,0,0,.22); }
+#irene-overlay-picker .brand small { color:#14a980; }
+#irene-overlay-picker .brand strong, #irene-overlay-picker .glass strong { display:block; margin:5px 0; font-size:1.45em; font-weight:500; }
+#irene-overlay-picker .glass { padding:17px; border:1px solid rgba(255,255,255,.8); border-radius:20px; background:rgba(225,249,246,.88); color:#1e2a35; box-shadow:inset 0 1px rgba(255,255,255,.9),0 14px 34px rgba(0,0,0,.2); }
+#irene-overlay-picker .pill { display:flex; align-items:center; gap:10px; width:max-content; max-width:100%; padding:12px 18px; border:3px solid #14c697; border-radius:999px; background:#fff; color:#141a22; font-size:1.15em; }
+#irene-overlay-picker .pill i { width:18px; height:18px; border-radius:50%; background:#14c697; }
+#irene-overlay-picker .stat { padding:16px 18px; border-radius:18px; background:rgba(225,249,246,.94); color:#182430; }
+#irene-overlay-picker .stat b { display:block; font-size:2.3em; font-weight:400; }
+#irene-overlay-picker .stat em { color:#14c697; font-style:normal; }
+#irene-overlay-picker .minimal { padding:16px 18px; border-radius:10px; background:#fbfaf7; color:#171b20; }
+#irene-overlay-picker .minimal b { display:block; font-size:2.4em; font-weight:400; }
+#irene-overlay-picker .bar { height:8px; margin-top:10px; background:linear-gradient(90deg,#14c697 68%,#d7dcdd 68%); }
+#irene-overlay-picker .neon { padding:16px 18px; border:2px solid #24f6e5; border-radius:14px; background:#090817; color:#24f6e5; box-shadow:0 0 20px rgba(36,246,229,.25); }
+#irene-overlay-picker .neon b { display:block; color:#ff48b5; font-size:2.2em; font-weight:400; }
+#irene-overlay-picker .editorial { padding:16px 18px; border-radius:2px; background:#f2eee3; color:#2e2c27; font-family:Georgia,serif; }
+#irene-overlay-picker .editorial b { display:block; margin:8px 0; border-top:1px solid #6f7252; padding-top:6px; font-size:2.1em; font-weight:400; }
+#irene-overlay-picker .checklist { padding:16px 18px; border-radius:16px; background:#f6f9f8; color:#1c242d; }
+#irene-overlay-picker .checklist strong { display:block; margin-bottom:8px; font-size:1.25em; }
+#irene-overlay-picker .checklist span { display:block; margin:5px 0; }
+#irene-overlay-picker .checklist span::before { content:'✓'; display:inline-grid; place-items:center; width:20px; height:20px; margin-right:8px; border-radius:50%; background:#14c697; color:white; }
+#irene-overlay-picker .quote { padding:18px 20px; border:1px solid #14c697; border-radius:16px; background:rgba(25,31,39,.96); color:white; }
+#irene-overlay-picker .quote::before { content:'“'; color:#14c697; font-size:2.1em; }
+#irene-overlay-picker .quote strong { display:block; font-size:1.2em; font-weight:500; }
+@media (max-width:640px) {
+  #irene-overlay-picker .iop-shell { grid-template-columns:1fr; }
+  #irene-overlay-picker .iop-options { grid-template-columns:repeat(3,1fr); }
+  #irene-overlay-picker .iop-option { justify-content:center; text-align:center; }
+  #irene-overlay-picker #iop-preview { width:46%; }
+  #irene-overlay-picker .iop-caption { font-size:.78em; }
+}
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('irene-overlay-picker');
+  const data = [
+    {n:'01',name:'品牌極簡資訊卡',desc:'適合課程、教學與品牌影片；資訊清楚、最百搭。',html:'<div class="iop-overlay brand"><small>興趣達人型 01</small><strong>相機攝影</strong><span>懂鏡頭，也懂使用者痛點</span></div>'},
+    {n:'02',name:'液態玻璃資訊卡',desc:'適合科技、AI 與高質感生活內容。',html:'<div class="iop-overlay glass"><small>UGC 創作者</small><strong>找到你的定位</strong><span>Identity Framework</span></div>'},
+    {n:'03',name:'文字膠囊標籤',desc:'適合短關鍵字、軟體名稱與快速提示。',html:'<div class="iop-overlay pill"><i></i><span>Claude desktop</span></div>'},
+    {n:'04',name:'液態玻璃數據卡',desc:'適合用戶數、營收、成長率與社群成效。',html:'<div class="iop-overlay stat"><span>累積用戶人數</span><b>1,863</b><em>↑ 32%</em></div>'},
+    {n:'05',name:'極簡數據卡',desc:'適合企業、教學與乾淨俐落的數據呈現。',html:'<div class="iop-overlay minimal"><span>觀看完成率</span><b>68%</b><div class="bar"></div></div>'},
+    {n:'06',name:'霓虹數據卡',desc:'適合科技、遊戲與節奏較強的短影音。',html:'<div class="iop-overlay neon"><span>FOLLOWERS</span><b>99,942</b><small>LIVE GROWTH +18.4%</small></div>'},
+    {n:'07',name:'Editorial 數據卡',desc:'適合形象、生活風格與雜誌感影片。',html:'<div class="iop-overlay editorial"><small>THE CREATOR REPORT</small><b>1,863</b><span>可信度，本身就是素材。</span></div>'},
+    {n:'08',name:'逐項打勾清單',desc:'適合步驟、方法、重點整理與行動清單。',html:'<div class="iop-overlay checklist"><strong>你的作品集要一致</strong><span>選一個領域</span><span>Bio 圍繞定位</span><span>作品持續累積</span></div>'},
+    {n:'09',name:'引言／CTA 卡',desc:'適合金句、結論、報名與行動呼籲。',html:'<div class="iop-overlay quote"><strong>真實感，不一定是錢能夠買到的。</strong></div>'}
+  ];
+  const options = root.querySelector('.iop-options');
+  const preview = root.querySelector('#iop-preview');
+  const name = root.querySelector('#iop-name');
+  const number = root.querySelector('#iop-number');
+  const desc = root.querySelector('#iop-desc');
+  const choose = root.querySelector('#iop-choose');
+  let selected = 0;
+
+  data.forEach((item,index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn iop-option';
+    button.setAttribute('role','option');
+    button.textContent = `${item.n} ${item.name}`;
+    button.addEventListener('click',() => select(index));
+    options.appendChild(button);
+  });
+
+  function select(index) {
+    selected = index;
+    const item = data[index];
+    preview.innerHTML = item.html;
+    name.textContent = item.name;
+    number.textContent = item.n;
+    desc.textContent = item.desc;
+    [...options.children].forEach((button,i) => button.setAttribute('aria-selected',String(i===index)));
+  }
+
+  choose.addEventListener('click', async () => {
+    const item = data[selected];
+    if (window.openai?.sendFollowUpMessage) {
+      await window.openai.sendFollowUpMessage({title:'選擇貼卡風格',prompt:`我要使用貼卡樣板 ${item.n}「${item.name}」，請套到 UGC 試看影片並先做實際畫面審核圖。`});
+    }
+  });
+  select(0);
+})();
+</script>
